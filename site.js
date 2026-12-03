@@ -1,0 +1,167 @@
+/* Work page. Wide screens: a stepped project index (scroll, arrow keys or click) with the active
+   project's image on the right; clicking the active project opens its images in a right-hand
+   panel. Narrow screens: a plain list, and tapping a project opens its images full-screen. */
+(function () {
+  var root = document.documentElement, list = document.querySelector("ul.wheel");
+  if (!list) return;
+  var rows = [].slice.call(list.children);
+  var peek = document.getElementById("peek"), count = document.getElementById("count");
+  var gal = document.getElementById("gal"), box = document.getElementById("galImgs"), title = document.getElementById("galTitle"), closeBtn = document.getElementById("galClose");
+  var wide = matchMedia("(min-width: 1200px)"), motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  var active = 0, wheelOn = false, stage = [], last = null;
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function isOpen() { return gal.classList.contains("open"); }
+
+  /* ---- Stage: the active project's picture (or its name, when there is no picture yet) ---- */
+  function stageEl(i) {
+    if (!stage[i]) {
+      var li = rows[i], el;
+      if (li.dataset.img) { el = new Image(); el.alt = ""; el.decoding = "async"; el.src = li.dataset.img; if (li.dataset.fit) el.style.objectFit = li.dataset.fit; else el.style.objectFit = "cover"; }
+      else { el = document.createElement("div"); el.className = "ph"; el.textContent = li.dataset.title; }
+      peek.appendChild(el); stage[i] = el;
+    }
+    return stage[i];
+  }
+  function showStage() {
+    stage.forEach(function (el, i) { if (el && i !== active) el.classList.remove("on"); });
+    var el = stageEl(active);
+    function on() { if (stage[active] === el && wheelOn) { el.offsetWidth; el.classList.add("on"); } }
+    if (el.tagName !== "IMG" || el.complete) on(); else el.onload = on;
+    peek.classList.toggle("can-open", !!rows[active].dataset.gallery);
+  }
+
+  function setActive(i, fromUser) {
+    active = Math.max(0, Math.min(rows.length - 1, i));
+    rows.forEach(function (li, k) {
+      var d = Math.abs(k - active);
+      li.classList.toggle("active", wheelOn && k === active);
+      li.style.opacity = wheelOn ? (d === 0 ? 1 : Math.max(0.14, 0.5 - (d - 1) * 0.12)) : "";
+      li.style.transform = wheelOn ? "translateX(" + d * d * 2.5 + "px)" : "";
+    });
+    list.style.setProperty("--i", wheelOn ? active : 0);
+    count.textContent = pad(active + 1) + " / " + pad(rows.length);
+    if (wheelOn) showStage();
+    if (fromUser && isOpen()) { if (rows[active].dataset.gallery) open(rows[active], false); else close(); }
+  }
+
+  /* ---- Gallery panel ---- */
+  var projects = null;
+  function loadProjects() {
+    if (!projects) projects = fetch("/api/projects").then(function (r) { return r.json(); }).then(function (d) { return Array.isArray(d.projects) ? d.projects : []; }).catch(function () { return []; });
+    return projects;
+  }
+  function media(item, alt) {
+    var el;
+    if (item.type === "video") { el = document.createElement("video"); el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; el.src = item.url; }
+    else { el = new Image(); el.src = item.url; el.alt = alt; el.loading = "lazy"; }
+    return el;
+  }
+  /* More images from the project editor (/api/projects): anything after the hero goes below the first image */
+  function addExtras(li) {
+    var key = li.dataset.cms; if (!key) return;
+    loadProjects().then(function (all) {
+      if (last !== li || !isOpen()) return;
+      var p = all.filter(function (x) { return (x.id + " " + (x.title || "") + " " + (x.client || "")).toLowerCase().indexOf(key) > -1; })[0];
+      if (!p) return;
+      var items = (p.media || []).slice(1);
+      (p.gallery || []).forEach(function (row) { (row.items || []).forEach(function (it) { if (it) items.push(it); }); });
+      items.forEach(function (it) { if (it && it.url) box.appendChild(media(it, li.dataset.title)); });
+    });
+  }
+  function open(li, animate) {
+    title.textContent = li.dataset.title;
+    box.innerHTML = "";
+    li.dataset.gallery.split("|").forEach(function (src) { var i = new Image(); i.src = src; i.alt = li.dataset.title; box.appendChild(i); });
+    gal.scrollTop = 0;
+    if (last) last.classList.remove("current");
+    last = li; li.classList.add("current");
+    var pk = animate && wheelOn && motion.matches && matchMedia("(min-width: 1100px)").matches ? peek.querySelector("img.on") : null;
+    gal.classList.toggle("instant", !!pk);
+    gal.classList.add("open"); gal.setAttribute("aria-hidden", "false");
+    if (pk) { var first = box.firstChild; if (first.complete && first.naturalWidth) flip(pk, first); else first.onload = function () { flip(pk, first); }; }
+    addExtras(li);
+    closeBtn.focus({ preventScroll: true });
+  }
+  /* The stage picture grows into the first image of the panel */
+  function flip(pk, img) {
+    var P = pk.getBoundingClientRect(), F = img.getBoundingClientRect();
+    if (!P.width || !F.width) return;
+    var a = img.naturalWidth / img.naturalHeight, pa = P.width / P.height, sc, cx = 0, cy = 0, tx, ty;
+    if (pk.style.objectFit === "contain") {
+      sc = Math.min(P.width / F.width, P.height / F.height);
+      tx = P.left + (P.width - F.width * sc) / 2 - F.left; ty = P.top + (P.height - F.height * sc) / 2 - F.top;
+    } else {
+      if (a >= pa) { sc = P.height / F.height; cx = (F.width - F.height * pa) / 2; } else { sc = P.width / F.width; cy = (F.height - F.width / pa) / 2; }
+      tx = P.left - F.left - cx * sc; ty = P.top - F.top - cy * sc;
+    }
+    pk.style.transition = "none"; pk.classList.remove("on");
+    img.style.transition = "none"; img.style.transformOrigin = "0 0";
+    img.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + sc + ")";
+    img.style.clipPath = "inset(" + cy + "px " + cx + "px)";
+    img.getBoundingClientRect();
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      img.style.transition = "transform .7s cubic-bezier(.4,0,.2,1), clip-path .7s cubic-bezier(.4,0,.2,1)";
+      img.style.transform = "none"; img.style.clipPath = "inset(0px 0px)";
+      pk.style.transition = "";
+      setTimeout(function () { img.style.cssText = ""; }, 800);
+    }); });
+  }
+  function close() {
+    gal.classList.remove("instant"); gal.classList.remove("open"); gal.setAttribute("aria-hidden", "true");
+    if (last) { last.classList.remove("current"); last.focus({ preventScroll: true }); }
+    if (wheelOn) showStage();
+  }
+
+  /* ---- Input ---- */
+  function choose(li) {
+    var i = rows.indexOf(li);
+    if (!wheelOn) { if (li.dataset.gallery) open(li, false); return; }
+    if (i !== active) setActive(i, true);
+    else if (li.dataset.gallery) open(li, true);
+  }
+  rows.forEach(function (li) {
+    li.addEventListener("click", function () { choose(li); });
+    li.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(li); } });
+  });
+  peek.addEventListener("click", function () { if (wheelOn && rows[active].dataset.gallery) open(rows[active], true); });
+  closeBtn.addEventListener("click", close);
+
+  /* One swipe or wheel notch moves one project. A trackpad swipe keeps sending events while it
+     coasts, so after a step everything is ignored until the events stop, unless the speed
+     clearly picks up again (a second, deliberate swipe). */
+  var locked = false, lastAbs = 0, lastStep = 0, idle = null;
+  window.addEventListener("wheel", function (e) {
+    if (!wheelOn || (e.target.closest && e.target.closest(".gal"))) return;
+    var abs = Math.abs(e.deltaY), now = Date.now();
+    if (abs < 2) return;
+    clearTimeout(idle); idle = setTimeout(function () { locked = false; lastAbs = 0; }, 160);
+    var fresh = !locked || (now - lastStep > 300 && abs > lastAbs * 1.6 + 8);
+    lastAbs = abs;
+    if (!fresh) return;
+    locked = true; lastStep = now;
+    setActive(active + (e.deltaY > 0 ? 1 : -1), true);
+  }, { passive: true });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && isOpen()) { close(); return; }
+    if (!wheelOn || isOpen()) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1, true); }
+    if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1, true); }
+  });
+  var touchY = null;
+  window.addEventListener("touchstart", function (e) { touchY = wheelOn && !(e.target.closest && e.target.closest(".gal")) ? e.touches[0].clientY : null; }, { passive: true });
+  window.addEventListener("touchmove", function (e) {
+    if (touchY === null) return;
+    var dy = touchY - e.touches[0].clientY;
+    if (Math.abs(dy) >= 40) { setActive(active + (dy > 0 ? 1 : -1), true); touchY = e.touches[0].clientY; }
+  }, { passive: true });
+
+  function apply() {
+    wheelOn = wide.matches;
+    root.classList.toggle("wheel-on", wheelOn);
+    if (!wheelOn) stage.forEach(function (el) { if (el) el.classList.remove("on"); });
+    setActive(active, false);
+  }
+  if (wide.addEventListener) wide.addEventListener("change", apply); else wide.addListener(apply);
+  apply();
+})();

@@ -12,8 +12,8 @@ import { allowed, realmForPath } from "./api/_site-auth.js";
 export const config = {
   runtime: "nodejs",
   matcher: [
-    // "/" is the public landing page; the portfolio itself lives at /work.html
-    "/work", "/work.html", "/profile.html", "/admin.html", "/timeline.html",
+    // "/" (Info) is the public page; the work page and its images are behind the portfolio password
+    "/work", "/work.html", "/gallery/:path*", "/preview/:path*", "/admin.html", "/timeline.html",
     // Private: start page, personal tools, admin
     "/home", "/home/:path*",
     "/weight", "/weight/:path*",

@@ -1,0 +1,159 @@
+:root { color-scheme: light dark; --bg: #fff; --ink: #16161d; --mute: rgb(22 22 29 / .42); --line: rgb(22 22 29 / .28); --ease: cubic-bezier(.4, 0, .2, 1); }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c0c0c; --ink: #f1f1f1; --mute: rgb(255 255 255 / .42); --line: rgb(255 255 255 / .32); } }
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; padding: 32px 36px 120px;
+  font: 12px/1.45 "InterVariable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-feature-settings: "cv11", "ss03"; letter-spacing: -0.003em;
+  color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased;
+}
+/* Everything hangs off the left edge: a label column, then the content */
+main { max-width: 760px; margin: 0; }
+h1, h2, p { margin: 0; font: inherit; }
+.grid { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 24px; }
+.label, .role, .year, .desc { color: var(--mute); }
+header { margin-bottom: 96px; }
+header h1 { color: var(--ink); font-weight: 500; }
+.intro p { max-width: 440px; margin-bottom: 14px; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; transition: text-decoration-color .2s, opacity .15s var(--ease); }
+a:hover { text-decoration-color: currentColor; }
+a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+
+
+/* Top navigation: name on the left, then Work / Info / Email me */
+.nav { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 24px; align-items: baseline; margin-bottom: 72px; }
+.nav-name { font-weight: 500; text-decoration: none; }
+.nav-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.nav-links a { color: var(--mute); text-decoration: none; transition: color .2s var(--ease); }
+.nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--ink); }
+
+section { margin-bottom: 72px; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: baseline; padding: 3px 0; overflow: hidden; }
+.line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; }
+.dot { width: 14px; height: 14px; display: grid; place-items: center; flex: none; }
+.dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+/* Links inside lists carry no underline; the arrow is the cue */
+li a { text-decoration: none; }
+/* Work rows show an arrow on hover instead of a dot */
+ul:not(.static) .dot { width: 16px; }
+ul:not(.static) .dot::before { content: "→"; width: auto; height: auto; border-radius: 0; background: none; color: var(--ink); font-size: 13px; line-height: 1; }
+.desc { margin-left: 22px; white-space: nowrap; }
+/* Years sit on the right, after the name */
+li .year { order: 2; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+li .year:empty { display: none; }
+
+/* Hover (pointer devices), after maximilianberndt.com: the row sits shifted left with a dot
+   tucked in front of it. On hover it slides across, the dot pops in, and the description
+   slides in from the right. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .line { transform: translateX(-24px); transition: transform .4s var(--ease); }
+  .dot::before { transform: translateY(50%) scale(0); transition: transform .4s var(--ease); }
+  .desc { opacity: 0; transform: translateX(80px); transition: opacity .4s var(--ease), transform .4s var(--ease); }
+  li:hover .line { transform: translateX(0); }
+  ul.exp-list .year { transform: translateX(-24px); transition: transform .4s var(--ease); }
+  ul.exp-list li:hover .year { transform: none; }
+  li:hover .dot::before { transform: translateY(0) scale(1); }
+  li:hover .desc { opacity: 1; transform: translateX(0); }
+  header, .intro, section { animation: in .8s var(--ease) both; }
+  .intro { animation-delay: .06s; } section:nth-of-type(1) { animation-delay: .14s; } section:nth-of-type(2) { animation-delay: .2s; } section:nth-of-type(3) { animation-delay: .26s; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } }
+}
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+  .line { transform: translateX(-24px); } li:hover .line { transform: none; }
+  ul.exp-list .year { transform: translateX(-24px); } ul.exp-list li:hover .year { transform: none; }
+  .dot::before { transform: scale(0); } li:hover .dot::before { transform: none; }
+  .desc { opacity: 0; } li:hover .desc { opacity: 1; }
+}
+/* Recognition list is static: no slide, no dot, description always visible */
+ul.static li, ul.exp-list li { grid-template-columns: auto auto; justify-content: start; }
+ul.static .year, ul.exp-list .year { text-align: left; }
+ul.static .line { transform: none; transition: none; }
+ul.static .dot { display: none; }
+ul.static .desc { opacity: 1; transform: none; transition: none; margin-left: 0; }
+/* Touch screens have no hover: show everything */
+@media (hover: none) { .dot { display: none; } }
+
+
+/* Image preview: a picture slides in on the right while you hover a row that has one */
+/* Centred in the space to the right of the content (content ends at 36px + 760px) */
+.peek { position: fixed; left: calc(796px + (100vw - 796px) / 2); top: 50%; width: min(420px, calc(100vw - 796px - 72px)); aspect-ratio: 4 / 3; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; }
+.peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; opacity: 0; }
+@media (hover: hover) and (min-width: 1000px) {
+  /* Reveals downwards from the top edge */
+  .peek img { clip-path: inset(0 0 100% 0); transform: translateY(-14px); transition: clip-path .6s var(--ease), opacity .3s var(--ease), transform .6s var(--ease); }
+  .peek img.on { opacity: 1; clip-path: inset(0 0 0 0); transform: none; }
+}
+@media (hover: none), (max-width: 999px) { .peek { display: none; } }
+@media (prefers-reduced-motion: reduce) { .peek img { transition: opacity .2s !important; clip-path: none !important; transform: none !important; } }
+
+/* Project gallery: click a work row to open its images in a scrolling overlay */
+li[data-gallery] { cursor: pointer; }
+li[data-gallery]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
+.gal { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; opacity: 0; visibility: hidden; transition: opacity .3s var(--ease), visibility 0s .3s; }
+.gal.open { opacity: 1; visibility: visible; transition: opacity .3s var(--ease); }
+.gal-bar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: baseline; padding: 20px 36px; background: linear-gradient(var(--bg) 60%, transparent); }
+.gal-title { font-weight: 500; }
+.gal-title span { color: var(--mute); font-weight: 400; margin-left: 10px; }
+.gal-close { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.gal-close:hover { text-decoration-color: currentColor; }
+.gal-imgs { display: grid; gap: 16px; max-width: 1100px; margin: 0 auto; padding: 8px 36px 96px; }
+.gal-imgs img { display: block; width: 100%; height: auto; border-radius: 6px; }
+/* On wide screens the gallery opens as a panel on the right; the list stays usable on the left */
+@media (min-width: 1100px) {
+  .gal { left: 796px; right: 0; transform: translateX(32px); transition: opacity .35s var(--ease), transform .45s var(--ease), visibility 0s .45s; }
+  .gal.open { transform: none; transition: opacity .35s var(--ease), transform .45s var(--ease); }
+  .gal.instant, .gal.instant.open { transition: none; transform: none; }
+  .gal-bar, .gal-imgs { padding-left: 32px; padding-right: 32px; }
+  li[data-gallery].current .name { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+}
+@media (max-width: 720px) { .gal-bar { padding: 16px 20px; } .gal-imgs { padding: 8px 20px 64px; gap: 12px; } }
+
+@media (max-width: 720px) {
+  body { padding: 24px 20px 80px; }
+  .grid { grid-template-columns: 1fr; row-gap: 14px; }
+  header { margin-bottom: 56px; }
+  .nav { grid-template-columns: 1fr; margin-bottom: 40px; row-gap: 6px; }
+  .intro p { max-width: none; }
+  section { margin-bottom: 48px; }
+  li { padding: 4px 0; }
+  li .year { font-size: 11px; }
+  li .year:empty { display: none; }
+  .desc { margin-left: 0; white-space: normal; }
+  .line { gap: 0 14px; }
+}
+
+/* ---- Work page index (wide screens): one project is active at a time. The list rides up and
+   down so the active name sits on the centre line, with the others fading and drifting away
+   from it; the active project's image sits on the right. Scroll, arrow keys or a click step
+   through; clicking the active project (or its image) opens its images. ---- */
+.count, .hint { display: none; }
+.peek .ph { display: none; }
+html.wheel-on, html.wheel-on body { height: 100%; overflow: hidden; }
+html.wheel-on .work { position: fixed; left: 36px; top: calc(50% - 13px); width: 760px; margin: 0; }
+html.wheel-on .work .label { line-height: 26px; display: flex; gap: 12px; }
+html.wheel-on .count { display: inline; font-variant-numeric: tabular-nums; }
+html.wheel-on .wheel { transform: translateY(calc(var(--i, 0) * -26px)); transition: transform .6s var(--ease); }
+html.wheel-on .wheel li { height: 26px; line-height: 26px; padding: 0; cursor: pointer; transition: opacity .5s var(--ease), transform .6s var(--ease); }
+html.wheel-on .wheel li:focus-visible { outline: 0; }
+html.wheel-on .wheel li:focus-visible .name { text-decoration: underline; text-underline-offset: 3px; }
+html.wheel-on .wheel li .line { transform: translateX(-24px); transition: transform .5s var(--ease); }
+html.wheel-on .wheel li .dot::before { transform: translateY(50%) scale(0); transition: transform .5s var(--ease); }
+html.wheel-on .wheel li .desc { opacity: 0; transform: translateX(80px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+html.wheel-on .wheel li.active .line { transform: none; }
+html.wheel-on .wheel li.active .dot::before { transform: none; }
+html.wheel-on .wheel li.active .desc { opacity: 1; transform: none; }
+html.wheel-on .wheel li:not(.active):hover { opacity: .85 !important; }
+html.wheel-on .wheel li.current .name { text-decoration: none; }
+
+html.wheel-on .peek { display: block; width: min(540px, calc(100vw - 796px - 96px)); }
+html.wheel-on .peek.can-open { pointer-events: auto; cursor: pointer; }
+html.wheel-on .peek > * { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 6px; opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(-14px); transition: clip-path .7s var(--ease), opacity .35s var(--ease), transform .7s var(--ease); }
+html.wheel-on .peek > .on { opacity: 1; clip-path: inset(0 0 0 0); transform: none; }
+html.wheel-on .peek .ph { display: grid; place-items: center; padding: 24px; text-align: center; background: rgb(128 128 128 / .1); font-size: 28px; line-height: 1.1; font-weight: 500; letter-spacing: -.02em; }
+html.wheel-on .hint { display: block; position: fixed; left: 36px; bottom: 28px; color: var(--mute); }
+@media (prefers-reduced-motion: reduce) {
+  html.wheel-on .wheel, html.wheel-on .wheel li, html.wheel-on .wheel li *, html.wheel-on .wheel li .dot::before { transition: none !important; }
+  html.wheel-on .peek > * { transition: opacity .2s !important; clip-path: none !important; transform: none !important; }
+}
