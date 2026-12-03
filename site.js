@@ -8,11 +8,8 @@
   var peek = document.getElementById("peek"), count = document.getElementById("count");
   var gal = document.getElementById("gal"), box = document.getElementById("galImgs"), title = document.getElementById("galTitle"), closeBtn = document.getElementById("galClose");
   var wide = matchMedia("(min-width: 1200px)"), motion = matchMedia("(prefers-reduced-motion: no-preference)");
-  var active = 0, wheelOn = false, stage = [], last = null, unlocked = false;
-  /* Locked projects (data-locked) keep their pictures in /locked, behind the portfolio password.
-     Until this browser has the password, they show their name only and point to the unlock field. */
-  function isLocked(li) { return li.hasAttribute("data-locked") && !unlocked; }
-  function galleryOf(li) { return isLocked(li) ? "" : li.dataset.gallery || ""; }
+  var active = 0, wheelOn = false, stage = [], last = null;
+  function galleryOf(li) { return li.dataset.gallery || ""; }
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function isVideo(src) { return /\.(mp4|webm|mov)(\?|$)/i.test(src); }
@@ -33,9 +30,8 @@
       var li = rows[i], el;
       /* The stage is as big as the gallery, so it shows the gallery's first picture at full quality
          (data-img is only a fallback for projects with no gallery). The browser then reuses it when the gallery opens. */
-      var src = isLocked(li) ? "" : galleryOf(li) ? galleryOf(li).split("|")[0] : li.dataset.img;
+      var src = galleryOf(li) ? galleryOf(li).split("|")[0] : li.dataset.img;
       if (src) { el = mediaEl(src, ""); el.style.objectFit = "contain"; }
-      else if (isLocked(li)) { el = document.createElement("div"); el.className = "ph ph-locked"; el.innerHTML = "<span></span><small>Locked. Enter the password below to view.</small>"; el.firstChild.textContent = li.dataset.title; }
       else { el = document.createElement("div"); el.className = "ph"; el.textContent = li.dataset.title; }
       peek.appendChild(el); stage[i] = el; fit(el);
     }
@@ -56,7 +52,7 @@
     var el = stageEl(active);
     function on() { if (stage[active] === el && wheelOn) { el.offsetWidth; el.classList.add("on"); } }
     if ((el.tagName !== "IMG" && el.tagName !== "VIDEO") || ready(el)) on(); else onReady(el, on);
-    peek.classList.toggle("can-open", !!galleryOf(rows[active]) || isLocked(rows[active]));
+    peek.classList.toggle("can-open", !!galleryOf(rows[active]));
   }
 
   function setActive(i, fromUser) {
@@ -145,19 +141,16 @@
   /* ---- Input ---- */
   function choose(li) {
     var i = rows.indexOf(li);
-    if (!wheelOn) { if (isLocked(li)) askPassword(); else if (galleryOf(li)) open(li, false); return; }
+    if (!wheelOn) { if (galleryOf(li)) open(li, false); return; }
     if (i !== active) setActive(i, true);
-    else if (isLocked(li)) askPassword();
     else if (galleryOf(li)) open(li, true);
   }
-  rows.forEach(function (li) {
+  function bindRow(li) {
     li.addEventListener("click", function () { choose(li); });
     li.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(li); } });
-  });
-  peek.addEventListener("click", function () {
-    if (!wheelOn) return;
-    if (isLocked(rows[active])) askPassword(); else if (galleryOf(rows[active])) open(rows[active], true);
-  });
+  }
+  rows.forEach(bindRow);
+  peek.addEventListener("click", function () { if (wheelOn && galleryOf(rows[active])) open(rows[active], true); });
   closeBtn.addEventListener("click", close);
 
   /* One swipe or wheel notch moves one project. A trackpad swipe keeps sending events while it
@@ -198,17 +191,37 @@
   }
   if (wide.addEventListener) wide.addEventListener("change", apply); else wide.addListener(apply);
 
-  /* ---- Unlocking: one password field under the list opens every locked project in place ---- */
+  /* ---- Locked projects: not in the page at all. They live in /locked/projects.json, behind the portfolio
+     password (middleware.js), and are added to the top of the list once this browser has it. ---- */
   var form = document.getElementById("unlock"), pw = document.getElementById("unlockPw"), msg = document.getElementById("unlockMsg");
-  var hasLocked = rows.some(function (li) { return li.hasAttribute("data-locked"); });
-  function markRows() { rows.forEach(function (li) { li.classList.toggle("is-locked", isLocked(li)); }); if (form) form.hidden = !hasLocked || unlocked; }
-  function askPassword() { if (form && !form.hidden) { form.classList.remove("nudge"); form.offsetWidth; form.classList.add("nudge"); pw.focus({ preventScroll: !wheelOn ? false : true }); } }
-  function unlock() {
-    unlocked = true;
-    // The locked rows' stage placeholders give way to their real pictures
-    rows.forEach(function (li, i) { if (li.hasAttribute("data-locked") && stage[i]) { stage[i].remove(); stage[i] = null; } });
-    markRows();
-    if (wheelOn) showStage();
+  var intro = msg ? msg.innerHTML : "";
+  function row(p) {
+    var li = document.createElement("li");
+    li.dataset.title = p.title; li.dataset.gallery = p.gallery; li.tabIndex = 0; li.setAttribute("role", "button");
+    li.innerHTML = '<div class="line"><span class="dot" aria-hidden="true"></span><span class="name"></span><span class="desc"></span></div>';
+    li.querySelector(".name").textContent = p.title; li.querySelector(".desc").textContent = p.desc || "";
+    return li;
+  }
+  function addLocked(list2) {
+    var cur = rows[active], first = list.firstChild;
+    list2.forEach(function (p) { if (p && p.title && p.gallery) { var li = row(p); list.insertBefore(li, first); bindRow(li); } });
+    // Row positions changed, so the stage starts afresh with the same project still selected
+    stage.forEach(function (el) { if (el) el.remove(); }); stage = [];
+    rows = [].slice.call(list.children);
+    if (form) form.hidden = true;
+    setActive(rows.indexOf(cur), false); fitAll();
+  }
+  /* Resolves with the locked projects, or null when this browser doesn't have the password
+     (the request is then redirected to the login page, which isn't JSON) */
+  function loadLocked() {
+    return fetch("/locked/projects.json", { cache: "no-store", redirect: "manual" })
+      .then(function (r) { return r.ok && /json/.test(r.headers.get("content-type") || "") ? r.json() : null; })
+      .then(function (d) { return Array.isArray(d) ? d : null; }, function () { return null; });
+  }
+  function wrong(text) {
+    msg.textContent = text;
+    var f = form.querySelector(".gate-form"); f.classList.remove("shake"); f.offsetWidth; f.classList.add("shake");
+    pw.focus();
   }
   if (form) form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -216,18 +229,16 @@
     form.classList.add("checking"); pw.disabled = true;
     fetch("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: pw.value, realm: "portfolio" }) })
       .then(function (r) { return r.ok; }, function () { return false; })
-      .then(function (ok) {
+      .then(function (ok) { return ok ? loadLocked() : false; })
+      .then(function (projects) {
         form.classList.remove("checking"); pw.disabled = false; pw.value = "";
-        if (ok) { unlock(); var li = rows[active]; if (li.hasAttribute("data-locked") && !wheelOn) open(li, false); return; }
-        msg.textContent = "That password didn’t work.";
-        var f = form.querySelector(".gate-form"); f.classList.remove("shake"); f.offsetWidth; f.classList.add("shake");
-        pw.focus();
+        if (projects) { addLocked(projects); setActive(0, false); return; }
+        wrong(projects === false ? "That password didn’t work." : "Couldn’t load the projects. Try again.");
       });
   });
-  if (pw) pw.addEventListener("input", function () { if (msg.textContent.indexOf("didn’t") > -1) msg.innerHTML = "Some projects are password protected. <a href=\"mailto:nathanholland14@gmail.com\">Email me</a> for access."; });
-  markRows();
-  // Already signed in (this browser entered the password before)? Then nothing is locked.
-  if (hasLocked) fetch("/api/login", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) { if (d && d.portfolio && d.portfolio.signedIn) unlock(); }).catch(function () {});
+  if (pw) pw.addEventListener("input", function () { if (msg.innerHTML !== intro) msg.innerHTML = intro; });
+  // Signed in already (this browser entered the password before)? Then show them straight away.
+  loadLocked().then(function (projects) { if (projects) addLocked(projects); else if (form) form.hidden = false; });
 
   apply();
 })();

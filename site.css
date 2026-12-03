@@ -181,19 +181,11 @@ html.wheel-on .hint { display: block; position: fixed; left: 36px; bottom: 28px;
 @media (prefers-reduced-motion: reduce) { .gate-form.shake { animation: none; } .gate-submit:hover { transform: none; } }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* Locked projects on the work page (site.js): the name in grey with a "Locked" tag, and one password
-   field under the list that unlocks them all in place. Wide screens: it sits at the bottom, under the list. */
-.lock { display: none; color: var(--mute); }
-li.is-locked .lock { display: inline; }
-li.is-locked .name { color: var(--mute); }
-li.is-locked .desc { display: none; }
+/* Password field for the hidden projects on the work page (site.js). Wide screens: at the bottom, under the list. */
 .unlock { margin-top: 40px; }
 .unlock[hidden] { display: none; }
 .unlock-msg { color: var(--mute); margin-bottom: 8px; }
 .unlock .gate-form { max-width: 280px; }
 .unlock.checking .gate-form { opacity: .5; }
-.unlock.nudge .gate-form { border-color: var(--ink); }
 @media (min-width: 721px) { .unlock { margin-left: 224px; } }
 html.wheel-on .unlock { position: fixed; left: 260px; bottom: 24px; margin: 0; z-index: 6; }
-html.wheel-on .peek .ph-locked { display: grid; align-content: center; justify-items: center; gap: 8px; }
-html.wheel-on .peek .ph-locked small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--mute); }
