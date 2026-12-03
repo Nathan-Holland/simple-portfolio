@@ -12,8 +12,10 @@ import { allowed, realmForPath } from "./api/_site-auth.js";
 export const config = {
   runtime: "nodejs",
   matcher: [
-    // "/" (Info) is the public page; the work page and its images are behind the portfolio password
-    "/work", "/work.html", "/gallery/:path*", "/preview/:path*", "/admin.html", "/timeline.html",
+    // Info ("/") and the work page are public, and so are /gallery and /preview.
+    // Behind the portfolio password: /locked (pictures and videos of the locked projects) and the old timeline page.
+    // Admin is private (see api/_site-auth.js).
+    "/locked/:path*", "/admin.html", "/timeline.html",
     // Private: start page, personal tools, admin
     "/home", "/home/:path*",
     "/weight", "/weight/:path*",

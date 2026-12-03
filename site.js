@@ -8,7 +8,11 @@
   var peek = document.getElementById("peek"), count = document.getElementById("count");
   var gal = document.getElementById("gal"), box = document.getElementById("galImgs"), title = document.getElementById("galTitle"), closeBtn = document.getElementById("galClose");
   var wide = matchMedia("(min-width: 1200px)"), motion = matchMedia("(prefers-reduced-motion: no-preference)");
-  var active = 0, wheelOn = false, stage = [], last = null;
+  var active = 0, wheelOn = false, stage = [], last = null, unlocked = false;
+  /* Locked projects (data-locked) keep their pictures in /locked, behind the portfolio password.
+     Until this browser has the password, they show their name only and point to the unlock field. */
+  function isLocked(li) { return li.hasAttribute("data-locked") && !unlocked; }
+  function galleryOf(li) { return isLocked(li) ? "" : li.dataset.gallery || ""; }
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function isVideo(src) { return /\.(mp4|webm|mov)(\?|$)/i.test(src); }
@@ -29,8 +33,9 @@
       var li = rows[i], el;
       /* The stage is as big as the gallery, so it shows the gallery's first picture at full quality
          (data-img is only a fallback for projects with no gallery). The browser then reuses it when the gallery opens. */
-      var src = li.dataset.gallery ? li.dataset.gallery.split("|")[0] : li.dataset.img;
+      var src = isLocked(li) ? "" : galleryOf(li) ? galleryOf(li).split("|")[0] : li.dataset.img;
       if (src) { el = mediaEl(src, ""); el.style.objectFit = "contain"; }
+      else if (isLocked(li)) { el = document.createElement("div"); el.className = "ph ph-locked"; el.innerHTML = "<span></span><small>Locked. Enter the password below to view.</small>"; el.firstChild.textContent = li.dataset.title; }
       else { el = document.createElement("div"); el.className = "ph"; el.textContent = li.dataset.title; }
       peek.appendChild(el); stage[i] = el; fit(el);
     }
@@ -51,7 +56,7 @@
     var el = stageEl(active);
     function on() { if (stage[active] === el && wheelOn) { el.offsetWidth; el.classList.add("on"); } }
     if ((el.tagName !== "IMG" && el.tagName !== "VIDEO") || ready(el)) on(); else onReady(el, on);
-    peek.classList.toggle("can-open", !!rows[active].dataset.gallery);
+    peek.classList.toggle("can-open", !!galleryOf(rows[active]) || isLocked(rows[active]));
   }
 
   function setActive(i, fromUser) {
@@ -65,7 +70,7 @@
     list.style.setProperty("--i", wheelOn ? active : 0);
     count.textContent = pad(active + 1) + " / " + pad(rows.length);
     if (wheelOn) showStage();
-    if (fromUser && isOpen()) { if (rows[active].dataset.gallery) open(rows[active], false); else close(); }
+    if (fromUser && isOpen()) { if (galleryOf(rows[active])) open(rows[active], false); else close(); }
   }
 
   /* ---- Gallery panel ---- */
@@ -95,7 +100,7 @@
   function open(li, animate) {
     title.textContent = li.dataset.title;
     box.innerHTML = "";
-    li.dataset.gallery.split("|").forEach(function (src) { box.appendChild(mediaEl(src, li.dataset.title)); });
+    galleryOf(li).split("|").forEach(function (src) { box.appendChild(mediaEl(src, li.dataset.title)); });
     gal.scrollTop = 0;
     if (last) last.classList.remove("current");
     last = li; li.classList.add("current");
@@ -140,15 +145,19 @@
   /* ---- Input ---- */
   function choose(li) {
     var i = rows.indexOf(li);
-    if (!wheelOn) { if (li.dataset.gallery) open(li, false); return; }
+    if (!wheelOn) { if (isLocked(li)) askPassword(); else if (galleryOf(li)) open(li, false); return; }
     if (i !== active) setActive(i, true);
-    else if (li.dataset.gallery) open(li, true);
+    else if (isLocked(li)) askPassword();
+    else if (galleryOf(li)) open(li, true);
   }
   rows.forEach(function (li) {
     li.addEventListener("click", function () { choose(li); });
     li.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(li); } });
   });
-  peek.addEventListener("click", function () { if (wheelOn && rows[active].dataset.gallery) open(rows[active], true); });
+  peek.addEventListener("click", function () {
+    if (!wheelOn) return;
+    if (isLocked(rows[active])) askPassword(); else if (galleryOf(rows[active])) open(rows[active], true);
+  });
   closeBtn.addEventListener("click", close);
 
   /* One swipe or wheel notch moves one project. A trackpad swipe keeps sending events while it
@@ -168,7 +177,7 @@
   }, { passive: true });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && isOpen()) { close(); return; }
-    if (!wheelOn || isOpen()) return;
+    if (!wheelOn || isOpen() || (e.target.closest && e.target.closest("form"))) return;
     if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1, true); }
     if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1, true); }
   });
@@ -188,5 +197,37 @@
     fitAll();
   }
   if (wide.addEventListener) wide.addEventListener("change", apply); else wide.addListener(apply);
+
+  /* ---- Unlocking: one password field under the list opens every locked project in place ---- */
+  var form = document.getElementById("unlock"), pw = document.getElementById("unlockPw"), msg = document.getElementById("unlockMsg");
+  var hasLocked = rows.some(function (li) { return li.hasAttribute("data-locked"); });
+  function markRows() { rows.forEach(function (li) { li.classList.toggle("is-locked", isLocked(li)); }); if (form) form.hidden = !hasLocked || unlocked; }
+  function askPassword() { if (form && !form.hidden) { form.classList.remove("nudge"); form.offsetWidth; form.classList.add("nudge"); pw.focus({ preventScroll: !wheelOn ? false : true }); } }
+  function unlock() {
+    unlocked = true;
+    // The locked rows' stage placeholders give way to their real pictures
+    rows.forEach(function (li, i) { if (li.hasAttribute("data-locked") && stage[i]) { stage[i].remove(); stage[i] = null; } });
+    markRows();
+    if (wheelOn) showStage();
+  }
+  if (form) form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!pw.value || form.classList.contains("checking")) return;
+    form.classList.add("checking"); pw.disabled = true;
+    fetch("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: pw.value, realm: "portfolio" }) })
+      .then(function (r) { return r.ok; }, function () { return false; })
+      .then(function (ok) {
+        form.classList.remove("checking"); pw.disabled = false; pw.value = "";
+        if (ok) { unlock(); var li = rows[active]; if (li.hasAttribute("data-locked") && !wheelOn) open(li, false); return; }
+        msg.textContent = "That password didn’t work.";
+        var f = form.querySelector(".gate-form"); f.classList.remove("shake"); f.offsetWidth; f.classList.add("shake");
+        pw.focus();
+      });
+  });
+  if (pw) pw.addEventListener("input", function () { if (msg.textContent.indexOf("didn’t") > -1) msg.innerHTML = "Some projects are password protected. <a href=\"mailto:nathanholland14@gmail.com\">Email me</a> for access."; });
+  markRows();
+  // Already signed in (this browser entered the password before)? Then nothing is locked.
+  if (hasLocked) fetch("/api/login", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) { if (d && d.portfolio && d.portfolio.signedIn) unlock(); }).catch(function () {});
+
   apply();
 })();
