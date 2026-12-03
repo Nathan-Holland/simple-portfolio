@@ -33,8 +33,13 @@
       /* The stage is as big as the gallery, so it shows the gallery's first picture at full quality
          (data-img is only a fallback for projects with no gallery). The browser then reuses it when the gallery opens. */
       var src = galleryOf(li) ? galleryOf(li).split("|")[0] : li.dataset.img;
-      if (src) { el = mediaEl(src, ""); el.style.objectFit = "contain"; }
-      else if (isHidden(li)) { el = document.createElement("div"); el.className = "ph ph-hidden"; el.innerHTML = "<span>Hidden project</span><small>Enter the password below to view.</small>"; }
+      if (isHidden(li)) {
+        // A blurred copy of the locked picture, with the label on top
+        el = document.createElement("div"); el.className = "ph ph-hidden";
+        el.innerHTML = '<img alt=""><p><span>Hidden project</span><small>Enter the password below to view.</small></p>';
+        if (li.dataset.img) el.firstChild.src = li.dataset.img; else el.firstChild.remove();
+      }
+      else if (src) { el = mediaEl(src, ""); el.style.objectFit = "contain"; }
       else { el = document.createElement("div"); el.className = "ph"; el.textContent = li.dataset.title; }
       peek.appendChild(el); stage[i] = el; fit(el);
     }
@@ -42,9 +47,9 @@
   }
   /* Size a stage picture to fit the stage at its own shape: as big as it can be, centred both ways */
   function fit(el) {
-    var w0 = el.naturalWidth || el.videoWidth, h0 = el.naturalHeight || el.videoHeight;
-    if (el.tagName !== "IMG" && el.tagName !== "VIDEO") { w0 = 4; h0 = 3; }
-    if (!w0 || !h0) { onReady(el, function () { fit(el); }); return; }
+    var m = el.tagName === "DIV" ? el.querySelector("img") : el;
+    var w0 = m ? m.naturalWidth || m.videoWidth : 4, h0 = m ? m.naturalHeight || m.videoHeight : 3;
+    if (!w0 || !h0) { onReady(m, function () { fit(el); }); return; }
     var W = peek.clientWidth, H = peek.clientHeight, w = Math.min(W, H * w0 / h0), h = w * h0 / w0;
     el.style.width = w + "px"; el.style.height = h + "px"; el.style.left = (W - w) / 2 + "px"; el.style.top = (H - h) / 2 + "px";
   }

@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://rsms.me/">
 <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
-<link rel="stylesheet" href="/site.css?v=12">
+<link rel="stylesheet" href="/site.css?v=14">
 </head>
 <body>
   <main>
@@ -24,9 +24,10 @@
     <section class="grid work" aria-labelledby="wk">
       <h2 class="label" id="wk">Work <span class="count" id="count" aria-hidden="true"></span></h2>
       <ul class="wheel">
-          <!-- Stand-ins for the locked projects (see the note on the form below); site.js swaps them for the real ones -->
-          <li data-title="Hidden project" data-hidden tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">Hidden project</span><span class="desc">Password protected</span></div></li>
-          <li data-title="Hidden project" data-hidden tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">Hidden project</span><span class="desc">Password protected</span></div></li>
+          <!-- Stand-ins for the locked projects (see the note on the form below); site.js swaps them for the real ones.
+               Their pictures are heavily blurred public copies (preview/hidden-*.jpg); the real ones stay in /locked. -->
+          <li data-title="Hidden project" data-hidden data-img="/preview/hidden-1.jpg" tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">Hidden project</span><span class="desc">Password protected</span></div></li>
+          <li data-title="Hidden project" data-hidden data-img="/preview/hidden-2.jpg" tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">Hidden project</span><span class="desc">Password protected</span></div></li>
           <li data-title="BigWedge" data-cms="wedge" data-img="/preview/bigwedge.png" data-gallery="/gallery/bigwedge-1.png" data-fit="contain" tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">BigWedge</span><span class="desc">Freelance</span></div></li>
           <li data-title="Tottenham Hotspur" data-cms="tottenham" data-img="/preview/tottenham.jpg" data-gallery="/gallery/tottenham-1.jpg" tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">Tottenham Hotspur</span><span class="desc">Freelance</span></div></li>
           <li data-title="Roma F.C" tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">Roma F.C</span><span class="desc">Freelance</span></div></li>
@@ -52,7 +53,7 @@
   </div>
   <div class="peek" id="peek" aria-hidden="true"></div>
   <p class="hint" aria-hidden="true">Scroll or use the arrow keys</p>
-  <script src="/site.js?v=11"></script>
+  <script src="/site.js?v=13"></script>
   <script src="/email.js?v=1"></script>
 </body>
 </html>
