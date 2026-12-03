@@ -187,5 +187,10 @@ html.wheel-on .hint { display: block; position: fixed; left: 36px; bottom: 28px;
 .unlock-msg { color: var(--mute); margin-bottom: 8px; }
 .unlock .gate-form { max-width: 280px; }
 .unlock.checking .gate-form { opacity: .5; }
+.unlock.nudge .gate-form { border-color: var(--ink); }
+/* "Hidden project" stand-in rows and their stage placeholder */
+li[data-hidden] .name { color: var(--mute); }
+html.wheel-on .peek .ph-hidden { display: grid; align-content: center; justify-items: center; gap: 8px; }
+html.wheel-on .peek .ph-hidden small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--mute); }
 @media (min-width: 721px) { .unlock { margin-left: 224px; } }
 html.wheel-on .unlock { position: fixed; left: 260px; bottom: 24px; margin: 0; z-index: 6; }

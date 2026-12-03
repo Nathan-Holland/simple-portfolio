@@ -10,6 +10,8 @@
   var wide = matchMedia("(min-width: 1200px)"), motion = matchMedia("(prefers-reduced-motion: no-preference)");
   var active = 0, wheelOn = false, stage = [], last = null;
   function galleryOf(li) { return li.dataset.gallery || ""; }
+  /* "Hidden project" rows stand in for the locked projects until the password is entered */
+  function isHidden(li) { return li.hasAttribute("data-hidden"); }
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function isVideo(src) { return /\.(mp4|webm|mov)(\?|$)/i.test(src); }
@@ -32,6 +34,7 @@
          (data-img is only a fallback for projects with no gallery). The browser then reuses it when the gallery opens. */
       var src = galleryOf(li) ? galleryOf(li).split("|")[0] : li.dataset.img;
       if (src) { el = mediaEl(src, ""); el.style.objectFit = "contain"; }
+      else if (isHidden(li)) { el = document.createElement("div"); el.className = "ph ph-hidden"; el.innerHTML = "<span>Hidden project</span><small>Enter the password below to view.</small>"; }
       else { el = document.createElement("div"); el.className = "ph"; el.textContent = li.dataset.title; }
       peek.appendChild(el); stage[i] = el; fit(el);
     }
@@ -52,7 +55,7 @@
     var el = stageEl(active);
     function on() { if (stage[active] === el && wheelOn) { el.offsetWidth; el.classList.add("on"); } }
     if ((el.tagName !== "IMG" && el.tagName !== "VIDEO") || ready(el)) on(); else onReady(el, on);
-    peek.classList.toggle("can-open", !!galleryOf(rows[active]));
+    peek.classList.toggle("can-open", !!galleryOf(rows[active]) || isHidden(rows[active]));
   }
 
   function setActive(i, fromUser) {
@@ -141,8 +144,9 @@
   /* ---- Input ---- */
   function choose(li) {
     var i = rows.indexOf(li);
-    if (!wheelOn) { if (galleryOf(li)) open(li, false); return; }
+    if (!wheelOn) { if (isHidden(li)) askPassword(); else if (galleryOf(li)) open(li, false); return; }
     if (i !== active) setActive(i, true);
+    else if (isHidden(li)) askPassword();
     else if (galleryOf(li)) open(li, true);
   }
   function bindRow(li) {
@@ -150,7 +154,10 @@
     li.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(li); } });
   }
   rows.forEach(bindRow);
-  peek.addEventListener("click", function () { if (wheelOn && galleryOf(rows[active])) open(rows[active], true); });
+  peek.addEventListener("click", function () {
+    if (!wheelOn) return;
+    if (isHidden(rows[active])) askPassword(); else if (galleryOf(rows[active])) open(rows[active], true);
+  });
   closeBtn.addEventListener("click", close);
 
   /* One swipe or wheel notch moves one project. A trackpad swipe keeps sending events while it
@@ -202,14 +209,23 @@
     li.querySelector(".name").textContent = p.title; li.querySelector(".desc").textContent = p.desc || "";
     return li;
   }
+  function askPassword() {
+    if (!form || form.hidden) return;
+    form.classList.remove("nudge"); form.offsetWidth; form.classList.add("nudge");
+    pw.focus({ preventScroll: wheelOn });
+  }
   function addLocked(list2) {
-    var cur = rows[active], first = list.firstChild;
+    var cur = rows[active];
+    // The stand-in rows give way to the real projects
+    if (isHidden(cur)) cur = null;
+    rows.filter(isHidden).forEach(function (li) { li.remove(); });
+    var first = list.firstChild;
     list2.forEach(function (p) { if (p && p.title && p.gallery) { var li = row(p); list.insertBefore(li, first); bindRow(li); } });
     // Row positions changed, so the stage starts afresh with the same project still selected
     stage.forEach(function (el) { if (el) el.remove(); }); stage = [];
     rows = [].slice.call(list.children);
     if (form) form.hidden = true;
-    setActive(rows.indexOf(cur), false); fitAll();
+    setActive(cur ? rows.indexOf(cur) : 0, false); fitAll();
   }
   /* Resolves with the locked projects, or null when this browser doesn't have the password
      (the request is then redirected to the login page, which isn't JSON) */
