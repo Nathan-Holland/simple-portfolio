@@ -11,23 +11,46 @@
   var active = 0, wheelOn = false, stage = [], last = null;
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function isVideo(src) { return /\.(mp4|webm|mov)(\?|$)/i.test(src); }
+  /* A muted, looping video or an image, for the stage and the gallery panel */
+  function mediaEl(src, alt) {
+    var el;
+    if (isVideo(src)) { el = document.createElement("video"); el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; el.setAttribute("playsinline", ""); el.preload = "auto"; el.src = src; }
+    else { el = new Image(); el.alt = alt; el.decoding = "async"; el.src = src; }
+    return el;
+  }
+  function ready(el) { return el.tagName === "VIDEO" ? el.readyState >= 2 : el.complete; }
+  function onReady(el, fn) { el.addEventListener(el.tagName === "VIDEO" ? "loadeddata" : "load", fn, { once: true }); }
   function isOpen() { return gal.classList.contains("open"); }
 
   /* ---- Stage: the active project's picture (or its name, when there is no picture yet) ---- */
   function stageEl(i) {
     if (!stage[i]) {
       var li = rows[i], el;
-      if (li.dataset.img) { el = new Image(); el.alt = ""; el.decoding = "async"; el.src = li.dataset.img; if (li.dataset.fit) el.style.objectFit = li.dataset.fit; else el.style.objectFit = "cover"; }
+      /* The stage is as big as the gallery, so it shows the gallery's first picture at full quality
+         (data-img is only a fallback for projects with no gallery). The browser then reuses it when the gallery opens. */
+      var src = li.dataset.gallery ? li.dataset.gallery.split("|")[0] : li.dataset.img;
+      if (src) { el = mediaEl(src, ""); el.style.objectFit = "contain"; }
       else { el = document.createElement("div"); el.className = "ph"; el.textContent = li.dataset.title; }
-      peek.appendChild(el); stage[i] = el;
+      peek.appendChild(el); stage[i] = el; fit(el);
     }
     return stage[i];
   }
+  /* Size a stage picture to fit the stage at its own shape: as big as it can be, centred both ways */
+  function fit(el) {
+    var w0 = el.naturalWidth || el.videoWidth, h0 = el.naturalHeight || el.videoHeight;
+    if (el.tagName !== "IMG" && el.tagName !== "VIDEO") { w0 = 4; h0 = 3; }
+    if (!w0 || !h0) { onReady(el, function () { fit(el); }); return; }
+    var W = peek.clientWidth, H = peek.clientHeight, w = Math.min(W, H * w0 / h0), h = w * h0 / w0;
+    el.style.width = w + "px"; el.style.height = h + "px"; el.style.left = (W - w) / 2 + "px"; el.style.top = (H - h) / 2 + "px";
+  }
+  function fitAll() { stage.forEach(function (el) { if (el) fit(el); }); }
+  window.addEventListener("resize", fitAll);
   function showStage() {
     stage.forEach(function (el, i) { if (el && i !== active) el.classList.remove("on"); });
     var el = stageEl(active);
     function on() { if (stage[active] === el && wheelOn) { el.offsetWidth; el.classList.add("on"); } }
-    if (el.tagName !== "IMG" || el.complete) on(); else el.onload = on;
+    if ((el.tagName !== "IMG" && el.tagName !== "VIDEO") || ready(el)) on(); else onReady(el, on);
     peek.classList.toggle("can-open", !!rows[active].dataset.gallery);
   }
 
@@ -72,14 +95,14 @@
   function open(li, animate) {
     title.textContent = li.dataset.title;
     box.innerHTML = "";
-    li.dataset.gallery.split("|").forEach(function (src) { var i = new Image(); i.src = src; i.alt = li.dataset.title; box.appendChild(i); });
+    li.dataset.gallery.split("|").forEach(function (src) { box.appendChild(mediaEl(src, li.dataset.title)); });
     gal.scrollTop = 0;
     if (last) last.classList.remove("current");
     last = li; li.classList.add("current");
-    var pk = animate && wheelOn && motion.matches && matchMedia("(min-width: 1100px)").matches ? peek.querySelector("img.on") : null;
+    var pk = animate && wheelOn && motion.matches && matchMedia("(min-width: 1100px)").matches ? peek.querySelector("img.on, video.on") : null;
     gal.classList.toggle("instant", !!pk);
     gal.classList.add("open"); gal.setAttribute("aria-hidden", "false");
-    if (pk) { var first = box.firstChild; if (first.complete && first.naturalWidth) flip(pk, first); else first.onload = function () { flip(pk, first); }; }
+    if (pk) { var first = box.firstChild; if (ready(first) && (first.naturalWidth || first.videoWidth)) flip(pk, first); else onReady(first, function () { flip(pk, first); }); }
     addExtras(li);
     closeBtn.focus({ preventScroll: true });
   }
@@ -87,7 +110,7 @@
   function flip(pk, img) {
     var P = pk.getBoundingClientRect(), F = img.getBoundingClientRect();
     if (!P.width || !F.width) return;
-    var a = img.naturalWidth / img.naturalHeight, pa = P.width / P.height, sc, cx = 0, cy = 0, tx, ty;
+    var a = (img.naturalWidth || img.videoWidth) / (img.naturalHeight || img.videoHeight), pa = P.width / P.height, sc, cx = 0, cy = 0, tx, ty;
     if (pk.style.objectFit === "contain") {
       sc = Math.min(P.width / F.width, P.height / F.height);
       tx = P.left + (P.width - F.width * sc) / 2 - F.left; ty = P.top + (P.height - F.height * sc) / 2 - F.top;
@@ -109,6 +132,7 @@
   }
   function close() {
     gal.classList.remove("instant"); gal.classList.remove("open"); gal.setAttribute("aria-hidden", "true");
+    [].forEach.call(box.querySelectorAll("video"), function (v) { v.pause(); });
     if (last) { last.classList.remove("current"); last.focus({ preventScroll: true }); }
     if (wheelOn) showStage();
   }
@@ -161,6 +185,7 @@
     root.classList.toggle("wheel-on", wheelOn);
     if (!wheelOn) stage.forEach(function (el) { if (el) el.classList.remove("on"); });
     setActive(active, false);
+    fitAll();
   }
   if (wide.addEventListener) wide.addEventListener("change", apply); else wide.addListener(apply);
   apply();
