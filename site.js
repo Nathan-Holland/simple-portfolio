@@ -33,13 +33,8 @@
       /* The stage is as big as the gallery, so it shows the gallery's first picture at full quality
          (data-img is only a fallback for projects with no gallery). The browser then reuses it when the gallery opens. */
       var src = galleryOf(li) ? galleryOf(li).split("|")[0] : li.dataset.img;
-      if (isHidden(li)) {
-        // A blurred copy of the locked picture, with the label on top
-        el = document.createElement("div"); el.className = "ph ph-hidden";
-        el.innerHTML = '<img alt=""><p><span>Hidden project</span><small>Enter the password below to view.</small></p>';
-        if (li.dataset.img) el.firstChild.src = li.dataset.img; else el.firstChild.remove();
-      }
-      else if (src) { el = mediaEl(src, ""); el.style.objectFit = "contain"; }
+      // Hidden project rows have no gallery, so they show their blurred picture (data-img) here
+      if (src) { el = mediaEl(src, ""); el.style.objectFit = "contain"; }
       else { el = document.createElement("div"); el.className = "ph"; el.textContent = li.dataset.title; }
       peek.appendChild(el); stage[i] = el; fit(el);
     }
