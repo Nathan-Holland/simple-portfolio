@@ -100,8 +100,9 @@
 
     /* ---------- shortcuts: your apps, then other sites ---------- */
     .shortcuts { padding: 8px; display: grid; margin-top: -16px; }
-    .quick { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+    .quick { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
     .quick + .quick { border-top: 1px solid var(--line); margin: 8px -8px 0; padding: 8px 8px 0; }
+    .quick .qi svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
     .quick a {
       display: grid; justify-items: center; gap: 8px; padding: 12px 4px; border-radius: var(--radius-sm);
       color: var(--fg-muted); text-decoration: none; font-size: 12px; line-height: 16px; font-weight: 500;
@@ -211,7 +212,7 @@
     .due.done { color: var(--success-fg); }
     .due.done::before { background: var(--success); }
 
-    /* Training: push / pull / legs / upper / lower */
+    /* Training: push / pull / legs, twice a week */
     .train { display: grid; gap: 16px; }
     .train-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
     .train-now { min-width: 0; display: grid; gap: 4px; }
@@ -304,17 +305,13 @@
           <li><a href="/budget"><span class="qi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5V12l6 6" /></svg></span><span class="qn">Budget</span></a></li>
           <li><a href="/spanish"><span class="qi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z" /><path d="M5 17a3 3 0 0 1 3-3h9" /></svg></span><span class="qn">Spanish</span></a></li>
           <li><a href="/wedding"><span class="qi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="5" /><circle cx="15" cy="14" r="5" /><path d="m10 5 2-2 2 2" /></svg></span><span class="qn">Wedding</span></a></li>
-          <li><a href="/work.html"><span class="qi"><svg class="logo" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 0L0 4V8L4 12H0V24L4 28H12V20L20 28H24L28 24V20L24 16H28V4L24 0H16V8L8 0H4Z" /></svg></span><span class="qn">Portfolio</span></a></li>
+          <li><a href="/work.html"><span class="qi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8.5h15a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1zM9 8.5V6.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3.5 13h17" /></svg></span><span class="qn">Portfolio</span></a></li>
         </ul>
         <ul class="quick" aria-label="Quick links">
           <li><a href="https://x.com"><span class="qi"><img src="https://www.google.com/s2/favicons?domain=x.com&amp;sz=64" alt="" loading="lazy" width="22" height="22" /></span><span class="qn">X</span></a></li>
           <li><a href="https://www.youtube.com"><span class="qi"><img src="https://www.google.com/s2/favicons?domain=youtube.com&amp;sz=64" alt="" loading="lazy" width="22" height="22" /></span><span class="qn">YouTube</span></a></li>
-          <li><a href="https://mail.google.com"><span class="qi"><img src="https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico" alt="" loading="lazy" width="22" height="22" /></span><span class="qn">Gmail</span></a></li>
           <li><a href="https://www.instagram.com"><span class="qi"><img src="https://www.google.com/s2/favicons?domain=instagram.com&amp;sz=64" alt="" loading="lazy" width="22" height="22" /></span><span class="qn">Instagram</span></a></li>
           <li><a href="https://www.linkedin.com"><span class="qi"><img src="https://www.google.com/s2/favicons?domain=linkedin.com&amp;sz=64" alt="" loading="lazy" width="22" height="22" /></span><span class="qn">LinkedIn</span></a></li>
-          <li><a href="https://www.figma.com/files"><span class="qi"><img src="https://www.google.com/s2/favicons?domain=figma.com&amp;sz=64" alt="" loading="lazy" width="22" height="22" /></span><span class="qn">Figma</span></a></li>
-          <li><a href="https://github.com"><span class="qi"><img src="https://www.google.com/s2/favicons?domain=github.com&amp;sz=64" alt="" loading="lazy" width="22" height="22" /></span><span class="qn">GitHub</span></a></li>
-          <li><a href="https://claude.ai"><span class="qi"><img src="https://www.google.com/s2/favicons?domain=claude.ai&amp;sz=64" alt="" loading="lazy" width="22" height="22" /></span><span class="qn">Claude</span></a></li>
         </ul>
       </nav>
 
@@ -464,16 +461,14 @@
       .then(function (j) { renderWeight(j.data || localWeight()); })
       .catch(function () { renderWeight(localWeight()); });
 
-    // ---------- Training: 5 days a week, push / pull / legs / upper / lower ----------
+    // ---------- Training: 6 days a week, push / pull / legs twice, Sunday off ----------
     // Synced through /api/store?doc=workouts, with a copy in this browser (newest wins).
     (function () {
-      var PLAN = { 1: "Push", 2: "Pull", 3: "Legs", 5: "Upper", 6: "Lower" }; // getDay(): Mon=1 … Sat=6
+      var PLAN = { 1: "Push", 2: "Pull", 3: "Legs", 4: "Push", 5: "Pull", 6: "Legs" }; // getDay(): Mon=1 … Sat=6, Sunday off
       var FOCUS = {
         Push: "Chest, shoulders and triceps",
         Pull: "Back, rear delts and biceps",
-        Legs: "Quads, hamstrings, glutes and calves",
-        Upper: "Chest, back, shoulders and arms",
-        Lower: "Legs and core"
+        Legs: "Quads, hamstrings, glutes and calves"
       };
       var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
       var KEY = "workouts-v1";
