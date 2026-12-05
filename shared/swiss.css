@@ -1,53 +1,56 @@
 /* Swiss layer for every page on nate-holland.com, loaded last.
-   Taken from the Swiss grid posters (Zürich / Basel, International Typographic Style):
+   From the Swiss grid posters (Zürich / Basel, International Typographic Style):
 
-   - One sans, one weight. Hierarchy comes only from size and position: a very large display line,
-     a mid-size statement, small text for everything else. No bold, no uppercase, no ornament.
-   - A 12-column grid with wide outer margins (--m) and fixed gutters (--g). Things start on column lines.
-     The strongest line is column 4: headings sit flush at the margin, content starts on column 4.
-   - Asymmetry: headings flush left, text ragged right, nothing centred.
-   - Keys hang: small labels sit right-aligned against the column their values start on.
-   - Flat grey fields instead of shadows and rounded cards. Corners are square; the only lines are
-     hairlines where a field needs an edge.
-   - Generous white space, measured in whole lines.
-   - Paper white, ink black, one grey for fields, red only for warnings. */
+   - One sans, one weight. Hierarchy comes from size and position only: a very large display line,
+     a mid-size statement, small text for the rest. No bold, no capitals, no ornament.
+   - A 12-column grid with wide margins (--m) and fixed gutters (--g). Things start on column lines,
+     and the grid is used flexibly: blocks span 3, 4, 6, 8 or 12 columns, titles hang out at the margin,
+     content often starts on column 4, and each page is composed differently.
+   - Structure is drawn with type and rules, not boxes: a black rule over each module, a hairline under
+     fields, white paper everywhere. Grey is kept for pictures (the poster's image fields).
+   - Asymmetry: flush left, ragged right, nothing centred.
+   - Small keys hang right-aligned against the column their values start on.
+   - Poster furniture: a meta row of small columns at the top, and the address set vertically at the edge. */
 
 :root {
   --m: 36px;
   --g: 24px;
   --col: calc((100vw - 2 * var(--m) - 11 * var(--g)) / 12);
   --c4: calc(var(--m) + 3 * (var(--col) + var(--g)));
+  --span3: calc(3 * var(--col) + 2 * var(--g));
 
-  /* Paper, ink and fields */
+  /* Paper and ink. Surfaces are paper too: modules are marked by rules, not fills. */
   --canvas: #FFFFFF;
-  --surface: #F0F0F0;
-  --raised: #F0F0F0;
-  --subtle: #E6E6E6;
-  --tray: #E6E6E6;
+  --surface: #FFFFFF;
+  --raised: #FFFFFF;
+  --subtle: #FFFFFF;
+  --tray: transparent;
   --floating: #FFFFFF;
-  --field: #FFFFFF;
-  --control: #FFFFFF;
-  --control-hover: #F7F7F7;
-  --track: #DDDDDD;
+  --field: transparent;
+  --control: transparent;
+  --control-hover: transparent;
+  --track: #E3E3E3;
   --track-strong: #C8C8C8;
   --fg: #0A0A0A;
   --fg-muted: #5C5C5C;
   --fg-subtle: #9B9B9B;
-  --line: #DDDDDD;
-  --line-strong: #C8C8C8;
-  --hover: rgb(10 10 10 / 0.05);
-  --selected: rgb(10 10 10 / 0.09);
+  --line: #E3E3E3;
+  --line-strong: #0A0A0A;
+  --hover: transparent;
+  --selected: transparent;
+  --image: #EEEEEE;
 
-  /* No shadows: fields are flat. Where something floats (menus, dialogs) it gets a hairline in ink. */
-  --shadow-xs: inset 0 0 0 1px #DDDDDD;
+  /* No shadows. Fields get a hairline underneath; anything floating gets a hairline frame in ink. */
+  --shadow-xs: inset 0 -1px 0 #0A0A0A;
   --shadow-sm: none;
   --shadow-md: 0 0 0 1px #0A0A0A;
   --shadow-lg: 0 0 0 1px #0A0A0A;
-  --shadow-button: inset 0 0 0 1px #C8C8C8;
+  --shadow-button: none;
   --shadow-primary: none;
   --shadow-danger: none;
   --shadow-menu: 0 0 0 1px #0A0A0A;
   --shadow-skeuomorphic: none;
+  --shadow-focus: 0 0 0 2px #FFFFFF, 0 0 0 3px #0A0A0A;
 
   /* Square corners */
   --radius-xs: 0px; --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; --radius-xl: 0px;
@@ -59,11 +62,25 @@
   --font-display: "InterDisplay", "InterVariable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-weight-medium: 400; --font-weight-semibold: 400; --font-weight-bold: 400;
 
-  /* Type scale (three steps plus a caption) */
-  --t-display: clamp(56px, 7.5vw, 132px);
+  /* Type scale: display, statement, numeral, body, caption */
+  --t-display: clamp(56px, 8vw, 148px);
   --t-statement: clamp(22px, 2.2vw, 32px);
+  --t-numeral: clamp(40px, 4.4vw, 72px);
   --t-body: 14px;
   --t-caption: 11px;
+
+  /* Spanish (its own build) */
+  --color-bg-secondary: #FFFFFF;
+  --color-bg-primary: #FFFFFF;
+  --color-bg-tertiary: #FFFFFF;
+  --color-border-secondary: #E3E3E3;
+  --color-border-primary: #0A0A0A;
+  --text-display-lg: clamp(56px, 8vw, 148px);
+  --text-display-lg--line-height: 0.9;
+  --text-display-lg--letter-spacing: -0.045em;
+  --text-display-md: clamp(44px, 9vw, 72px);
+  --text-display-md--line-height: 0.95;
+  --text-display-md--letter-spacing: -0.04em;
 }
 @media (max-width: 899px) { :root { --m: 18px; --g: 18px; } }
 
@@ -71,64 +88,150 @@ html { font-variant-numeric: tabular-nums; }
 body *, body *::before, body *::after { font-weight: 400 !important; }
 ::selection { background: #0A0A0A; color: #FFFFFF; }
 
-/* ---------- Tools: shared top bar and page head ---------- */
+/* ============ Poster furniture (tools) ============ */
 body:has(.nh-top) { background: var(--canvas); }
-.nh-top { padding: 24px var(--m); font-size: 12px; }
-.nh-mark, .nh-mark-btn[aria-expanded="true"] .nh-mark { border-radius: 0; }
-.nh-menu-list { left: -12px; padding: 12px; }
-.nh-menu-list a { padding: 6px 8px; font-size: 14px; }
-.nh-menu-list a svg { display: none; }
-.nh-menu-list .nh-sep { margin: 12px -12px; background: var(--fg); }
+.nh-top {
+  display: grid !important;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--g);
+  align-items: start;
+  padding: 24px var(--m);
+  font-size: 12px; line-height: 16px;
+}
+.nh-top > .nh-menu { grid-column: 1; grid-row: 1; }
+.nh-top > .nh-top-right, .nh-top > .clock { grid-column: 10 / 13; grid-row: 1; justify-self: end; }
+.nh-meta { display: contents; }
+.nh-meta > p { margin: 0; grid-row: 1; color: var(--fg); }
+.nh-meta > p span { display: block; color: var(--fg-muted); }
+.nh-meta > p:nth-child(1) { grid-column: 2 / 4; }
+.nh-meta > p:nth-child(2) { grid-column: 4 / 7; }
+.nh-meta > p:nth-child(3) { grid-column: 7 / 10; }
+@media (max-width: 899px) { .nh-meta > p:nth-child(n+2) { display: none; } .nh-meta > p:nth-child(1) { grid-column: 3 / 10; } }
 
-/* The page head as a poster head: a small key above on the left, the title as the display line at the margin,
-   and the sub as a statement starting on column 4. */
+.nh-mark, .nh-mark-btn[aria-expanded="true"] .nh-mark, .mark, .mark-btn[aria-expanded="true"] .mark { border-radius: 0 !important; }
+.nh-menu-list { padding: 12px 18px; min-width: 220px; }
+.nh-menu-list a { padding: 3px 0; font-size: 14px; color: var(--fg-muted); }
+.nh-menu-list a:hover, .nh-menu-list a[aria-current="page"] { color: var(--fg); background: none; }
+.nh-menu-list a[aria-current="page"]::before { content: "→"; margin-right: 6px; }
+.nh-menu-list a svg { display: none; }
+.nh-menu-list .nh-sep { margin: 9px -18px; background: var(--fg); }
+
+/* The address, set vertically in the right margin */
+@media (min-width: 1200px) {
+  body:has(.nh-top, > .toolbar)::after {
+    content: "nate-holland.com";
+    position: fixed; right: 11px; top: 50%;
+    writing-mode: vertical-rl;
+    transform: translateY(-50%);
+    font-size: 10px; line-height: 12px; letter-spacing: 0.01em;
+    color: var(--fg);
+    pointer-events: none; z-index: 1;
+  }
+}
+
+/* ============ Page heads ============ */
 .nh-hero, .hero:has(> h1), .greet {
   max-width: none;
-  margin: 54px 0 90px;
+  margin: 72px 0 108px;
   padding: 0 var(--m);
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--g);
+  align-items: end;
 }
 .nh-hero > *, .hero:has(> h1) > *, .greet > * { grid-column: 1 / -1; }
-.nh-eyebrow, .hero > .eyebrow {
-  grid-column: 1 / 4;
-  margin: 0 0 36px;
-  color: var(--fg);
-  font-size: 12px;
-  line-height: 18px;
-}
+.nh-eyebrow, .hero > .eyebrow { margin: 0 0 36px; color: var(--fg); font-size: 12px; line-height: 16px; }
 .nh-eyebrow svg, .hero > .eyebrow svg { display: none; }
-.nh-hero h1, .hero:has(> h1) > h1, .greet h1 {
-  margin: 0 0 0 -0.04em;
+.nh-hero h1, .hero:has(> h1) > h1, .greet h1, .u-hero h1 {
+  margin: 0 0 0 -0.045em;
   font-family: var(--font-display);
   font-size: var(--t-display);
-  line-height: 0.92;
-  letter-spacing: -0.045em;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
   color: var(--fg);
 }
-.nh-hero .nh-sub {
-  grid-column: 4 / 10;
+.nh-hero .nh-sub, .u-hero p.u-hero-sub {
   max-width: none;
-  margin: 36px 0 0;
+  margin: 0;
   color: var(--fg);
   font-size: var(--t-statement);
-  line-height: 1.15;
+  line-height: 1.12;
   letter-spacing: -0.02em;
 }
 @media (max-width: 899px) {
   .nh-hero, .hero:has(> h1), .greet { margin: 36px 0 54px; }
-  .nh-eyebrow, .hero > .eyebrow { margin-bottom: 18px; }
-  .nh-hero .nh-sub { grid-column: 1 / -1; margin-top: 18px; }
+  .nh-hero > *, .hero:has(> h1) > *, .greet > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+  .nh-eyebrow, .hero > .eyebrow { margin-bottom: 18px; text-align: left !important; }
+  .nh-hero .nh-sub { margin-top: 18px; }
 }
 
-/* ---------- Fields, controls and type inside the tools ---------- */
-body:has(.nh-top) :is(h2, h3) { letter-spacing: -0.02em; }
-body:has(.nh-top) :is(button, input, select, textarea) { border-radius: 0; }
-body:has(.nh-top) :is(.card, [class*="card"]) { box-shadow: none; }
+/* ============ Modules: a black rule on top, no box ============ */
+.card, .stat, .side .card, #root [class*="card"]:not([class*="cards"]), .u-card,
+main .rounded-2xl, main .rounded-xl {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-top: 1px solid var(--fg) !important;
+  border-radius: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+/* Wishlist products are pictures, not modules: no rule, grey image field */
+body:has(> .toolbar) .card { border-top: 0 !important; }
+.media { background: var(--image) !important; border-radius: 0 !important; margin: 0 !important; }
+.card h2, .card h3, .sub-head h3, .side-head h3 { font-size: 18px; line-height: 22px; letter-spacing: -0.015em; }
+.eyebrow, .stat .l, .field > label, .field > .label { font-size: 12px; line-height: 16px; color: var(--fg-muted); }
 
-/* ---------- Page frames: everything starts on the outer margin, nothing is centred ---------- */
-/* Wide tools fill the grid from margin to margin */
+/* Big numerals for stats */
+.stat { padding-top: 12px !important; }
+.stat .v { font-family: var(--font-display); font-size: var(--t-numeral); line-height: 1; letter-spacing: -0.045em; margin: 18px 0 9px -0.04em; }
+.stat .v small { font-size: 14px; letter-spacing: 0; }
+
+/* ============ Controls: type, not boxes ============ */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select { border-radius: 0 !important; }
+/* Fields: a hairline underneath, text on the line */
+.field input, .field textarea, .input input, select.select, .search input, .search-box, .gate-input,
+.row.editing input, .merge select, main input[type="text"], main input[type="number"], main input[type="search"], main textarea {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: inset 0 -1px 0 var(--fg) !important;
+  padding-left: 0 !important;
+}
+.search input { padding-left: 24px !important; }
+.field input:focus, .field textarea:focus, .input input:focus, .search input:focus { box-shadow: inset 0 -2px 0 var(--fg) !important; }
+
+/* Buttons: primary stays a solid black block; everything else is text, underlined on hover */
+.btn, .pill-btn, .ghost, .chip-btn, .icon-btn, .sort-btn, button.stat {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: var(--fg);
+}
+.btn:not(.dark), .pill-btn:not(.dark):not(.primary), .chip-btn, .sort-btn { padding-left: 0 !important; padding-right: 0 !important; height: auto; min-height: 28px; }
+.btn:not(.dark):hover, .pill-btn:hover, .chip-btn:hover, .sort-btn:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.btn svg, .pill-btn svg { color: currentColor; }
+.btn.dark, .pill-btn.dark, .pill-btn.primary, button.bg-brand-solid {
+  background: var(--fg) !important; color: #FFFFFF !important; padding: 0 18px !important; border-radius: 0 !important;
+}
+.btn + .btn:not(.dark) { margin-left: 12px; }
+.chip-btn { color: var(--fg-muted); }
+.chip-btn[aria-pressed="true"], button.stat[aria-pressed="true"] { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Segmented controls, filters, tabs: words in a row; the chosen one is ink and underlined */
+.seg, .filters, .stepper, .tabs { background: transparent !important; box-shadow: none !important; padding-left: 0 !important; gap: 18px !important; }
+.seg button, .filters button, .tabs button, [role="tab"] {
+  background: transparent !important; box-shadow: none !important; padding-left: 0 !important; padding-right: 0 !important;
+  color: var(--fg-muted);
+}
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"], .seg button.on, .filters button[aria-selected="true"],
+.tabs button[aria-selected="true"], [role="tab"][aria-selected="true"] {
+  color: var(--fg) !important; box-shadow: inset 0 -1px 0 var(--fg) !important;
+}
+.filters .indicator, .tab-indicator { display: none !important; }
+.filters button svg, .tabs button svg { display: none; }
+
+/* ============ Page frames ============ */
 #root, #app:not(.app), .u-topbar, .u-hero, .u-main,
 body:has(> .toolbar) :is(.top, .toolbar, .grid, .bought-summary, .planner) {
   max-width: none !important;
@@ -136,53 +239,104 @@ body:has(> .toolbar) :is(.top, .toolbar, .grid, .bought-summary, .planner) {
   padding-left: var(--m) !important; padding-right: var(--m) !important;
 }
 body:has(> .toolbar) .hero { max-width: none; }
-/* Home: today's column on the right, the rest from the margin */
-body:has(.greet) .page { max-width: none; margin: 0; padding: 0 var(--m) 72px; column-gap: var(--g); grid-template-columns: minmax(0, 1fr) calc(3 * var(--col) + 2 * var(--g)); }
-body:has(.greet) .greet { padding: 0; margin: 18px 0 54px; }
-/* Narrow tools (WeightWise, Wedding): a column that starts on column 4, the title hanging out at the margin */
+body:has(> .toolbar) .empty { padding-left: var(--m); padding-right: var(--m); }
 body:has(.nh-hero) .app, body:has(.nh-hero) .tabs {
   max-width: min(var(--w, 1120px), calc(100vw - var(--c4) - var(--m)));
   margin-left: var(--c4); margin-right: 0;
   padding-left: 0; padding-right: 0;
 }
+.tabs { backdrop-filter: none !important; background: var(--canvas) !important; }
 @media (max-width: 899px) {
-  body:has(.greet) .page { padding: 0 var(--m) 54px; }
   body:has(.nh-hero) .app, body:has(.nh-hero) .tabs { max-width: none; margin-left: var(--m); margin-right: var(--m); }
 }
 
-/* Admin head, like the tool heads */
-.u-hero h1 { font-family: var(--font-display); font-size: var(--t-display); line-height: .92; letter-spacing: -0.045em; margin-left: -0.04em; }
-.u-hero p.u-hero-sub { margin-top: 36px; color: var(--fg); font-size: var(--t-statement); line-height: 1.15; letter-spacing: -0.02em; max-width: calc(6 * var(--col) + 5 * var(--g)); margin-left: calc(3 * (var(--col) + var(--g))); }
-
-/* ---------- Nothing centred: empty states read flush left like the rest ---------- */
+/* Nothing centred */
 .empty, .empty *, main .rounded-2xl.text-center, main .rounded-2xl.text-center * { text-align: left !important; justify-content: flex-start !important; margin-left: 0 !important; }
-.empty h2, .empty h3, .empty .title { font-size: var(--t-statement); line-height: 1.15; letter-spacing: -0.02em; }
+.empty h2, .empty h3, .empty .title { font-size: var(--t-statement); line-height: 1.12; letter-spacing: -0.02em; }
 
-/* ---------- Spanish (its own build): white paper, grey fields, a display-size greeting ---------- */
-:root {
-  --color-bg-secondary: #FFFFFF;
-  --color-bg-primary: #F0F0F0;
-  --text-display-lg: clamp(56px, 7.5vw, 132px);
-  --text-display-lg--line-height: 0.92;
-  --text-display-lg--letter-spacing: -0.045em;
-  --text-display-md: clamp(44px, 9vw, 72px);
-  --text-display-md--line-height: 0.95;
-  --text-display-md--letter-spacing: -0.04em;
+/* ============ Compositions: each page uses the grid its own way (≥ 900px) ============ */
+@media (min-width: 900px) {
+  /* Budget: title across columns 1–6, the statement opposite in 7–11, sharing a bottom line */
+  body:has(#root) .nh-hero .nh-eyebrow { grid-column: 1 / 4; grid-row: 1; }
+  body:has(#root) .nh-hero h1 { grid-column: 1 / 7; grid-row: 2; }
+  body:has(#root) .nh-hero .nh-sub { grid-column: 7 / 12; grid-row: 2; padding-bottom: 0.4em; }
+
+  /* Bookmarks: the title indented to column 4, its key hanging right-aligned in 1–3 on the title's baseline */
+  body:has(#app:not(.app)) .nh-hero { align-items: baseline; }
+  body:has(#app:not(.app)) .nh-hero .nh-eyebrow { grid-column: 1 / 4; grid-row: 1; text-align: right; margin: 0; }
+  body:has(#app:not(.app)) .nh-hero h1 { grid-column: 4 / -1; grid-row: 1; }
+
+  /* Wedding: title at the margin, the couple and place as a meta column on 10 */
+  body:has(#app.app):not(:has(#tabs)) .nh-hero .nh-eyebrow { grid-column: 10 / 13; grid-row: 1; margin: 0; }
+  body:has(#app.app):not(:has(#tabs)) .nh-hero h1 { grid-column: 1 / 10; grid-row: 1; }
+  /* its stats break out of the column to run the full grid as big numerals */
+  body:has(#app.app):not(:has(#tabs)) .stats {
+    margin-left: calc(var(--m) - var(--c4));
+    width: calc(100vw - 2 * var(--m));
+    display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: var(--g) !important;
+    margin-bottom: 54px;
+  }
+
+  /* WeightWise: the title stands vertically in the margin columns, the work runs from column 4 beside it */
+  body:has(#tabs) .nh-hero { position: absolute; left: 0; top: 96px; margin: 0; display: block; width: var(--c4); }
+  body:has(#tabs) .nh-hero .nh-eyebrow { margin: 0 0 18px; }
+  body:has(#tabs) .nh-hero h1 { writing-mode: vertical-rl; transform: rotate(180deg); font-size: clamp(72px, 9vw, 160px); line-height: .82; margin: 0; }
+  body:has(#tabs) .tabs, body:has(#tabs) .app { margin-top: 72px; }
+  body:has(#tabs) .tabs:not([hidden]) + .app { margin-top: 0; }
+
+  /* Home: the greeting full width, then the page split 8 + gap + 3 */
+  body:has(.greet) .page {
+    max-width: none; margin: 0; padding: 0 var(--m) 72px; column-gap: var(--g);
+    grid-template-columns: minmax(0, 1fr) var(--span3);
+  }
+  body:has(.greet) .greet { padding: 0; margin: 36px 0 72px; }
+
+  /* Wishlist: products in a modular rhythm, one large field then smaller ones */
+  body:has(> .toolbar) .grid { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; column-gap: var(--g) !important; row-gap: 54px !important; }
+  body:has(> .toolbar) .grid > .card { grid-column: span 3; }
+  body:has(> .toolbar) .grid > .card:nth-child(7n+1 of .card:not([hidden])) { grid-column: span 6; }
+  body:has(> .toolbar) .grid > .card:nth-child(7n+4 of .card:not([hidden])),
+  body:has(> .toolbar) .grid > .card:nth-child(7n+5 of .card:not([hidden])),
+  body:has(> .toolbar) .grid > .card:nth-child(7n+6 of .card:not([hidden])) { grid-column: span 4; }
+  body:has(> .toolbar) .grid > .card:nth-child(7n of .card:not([hidden])) { grid-column: 4 / span 6; }
+  body:has(> .toolbar) .hero:has(> h1) > h1 { grid-column: 1 / 10; grid-row: 1; }
+  body:has(> .toolbar) .hero > .eyebrow { grid-column: 10 / 13; grid-row: 1; margin: 0; }
+
+  /* Admin: title left, statement opposite on column 7 */
+  .u-hero { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); align-items: end; margin-top: 72px !important; margin-bottom: 108px !important; }
+  .u-hero > * { grid-column: 1 / -1; }
+  .u-hero h1 { grid-column: 1 / 7; }
+  .u-hero p.u-hero-sub { grid-column: 7 / 12; padding-bottom: .4em; }
 }
 
-/* ---------- Old portfolio pages (timeline, case studies): same rules ---------- */
-body:is(.timeline-page, .case-study, .profile, [class]) :is([class*="mono"], .tl-detail-year, .tl-tags li, .tl-count, .tl-hint) { font-family: "InterVariable", "Inter", sans-serif !important; }
-body.timeline-page *, body:has(script[src*="script.js"]) * { text-transform: none !important; letter-spacing: normal; }
+/* Wishlist product text: meta small, name in ink; the large ones get a statement-size name */
+body:has(> .toolbar) .card .info { padding: 12px 0 0 !important; }
+body:has(> .toolbar) .card .meta { font-size: 12px; color: var(--fg-muted); }
+body:has(> .toolbar) .card .name { font-size: 14px; line-height: 18px; }
+@media (min-width: 900px) {
+  body:has(> .toolbar) .card:nth-child(7n+1 of .card:not([hidden])) .name, body:has(> .toolbar) .card:nth-child(7n of .card:not([hidden])) .name { font-size: var(--t-statement); line-height: 1.12; letter-spacing: -0.02em; }
+}
+
+/* ============ Old portfolio pages (timeline, case studies) ============ */
+body:is(.timeline-page, .case-study) :is([class*="mono"], .tl-detail-year, .tl-tags li, .tl-count, .tl-hint) { font-family: "InterVariable", "Inter", sans-serif !important; }
+body.timeline-page *, body.case-study * { text-transform: none !important; letter-spacing: normal; }
 .tl-detail-wrap { left: var(--c4); width: calc(6 * var(--col) + 5 * var(--g)); transform: translateY(-50%); text-align: left; }
 .tl-detail h2 { font-family: var(--font-display); font-size: clamp(44px, 5.5vw, 96px); line-height: .95; letter-spacing: -0.045em; margin-left: -0.04em; margin-bottom: 18px; }
 .tl-detail-year { margin-bottom: 36px; color: var(--text); }
 .tl-detail-company { margin-bottom: 18px; }
 .tl-detail-blurb { margin: 0 0 18px; max-width: calc(4 * var(--col) + 3 * var(--g)); }
 .tl-tags { justify-content: flex-start; }
-.tl-tags li { border-radius: 0; }
+.tl-tags li { border: 0 !important; border-radius: 0; padding: 0 !important; }
 .tl-bar { padding: 24px var(--m); }
 
-/* ---------- Small fixes ---------- */
-.mark, .mark-btn[aria-expanded="true"] .mark { border-radius: 0 !important; }
-body:has(> .toolbar) .empty { padding-left: var(--m); padding-right: var(--m); }
-@media (max-width: 899px) { .nh-eyebrow, .hero > .eyebrow { grid-column: 1 / -1; } }
+/* ============ Leftover boxes ============ */
+.u-eyebrow svg { display: none; }
+.u-eyebrow { font-size: 12px; color: var(--fg); }
+.u-add-card { border: 0 !important; border-top: 1px solid var(--fg) !important; border-radius: 0 !important; background: transparent !important; justify-content: flex-start !important; padding-left: 0 !important; }
+.u-btn-ghost { box-shadow: none !important; background: transparent !important; border: 0 !important; }
+.admin-status { border-radius: 0 !important; box-shadow: none !important; background: transparent !important; border: 0 !important; }
+/* Spanish search and other ringed fields: an underline, not a frame */
+aside input, aside [class*="ring-1"]:has(> input), main [class*="ring-1"]:has(> input) {
+  --tw-ring-shadow: 0 0 #0000 !important; box-shadow: inset 0 -1px 0 var(--fg) !important; border-radius: 0 !important; background: transparent !important;
+}
+aside kbd, aside [class*="ring-1"]:not(:has(input)) { --tw-ring-shadow: 0 0 #0000 !important; box-shadow: none !important; }

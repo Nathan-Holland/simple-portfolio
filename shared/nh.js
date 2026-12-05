@@ -65,8 +65,26 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
   }
 
+  // Poster-style meta row: small columns of who / what / when along the top (see shared/swiss.css)
+  function meta(header) {
+    if (header.querySelector(".nh-meta")) return;
+    var page = (document.title.split("|")[1] || "Home").trim();
+    var path = location.pathname.replace(/\/index\.html$/, "").replace(/\/$/, "") || "/";
+    var now = new Date();
+    var day = now.toLocaleDateString("en-GB", { weekday: "long" });
+    var date = now.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    var m = document.createElement("div");
+    m.className = "nh-meta";
+    m.setAttribute("aria-hidden", "true");
+    m.innerHTML = "<p>Nate Holland<span>Personal tools</span></p>" +
+      "<p>" + page + "<span>nate-holland.com" + path + "</span></p>" +
+      "<p>" + day + "<span>" + date + "</span></p>";
+    header.appendChild(m);
+  }
+
   function init() {
     document.querySelectorAll("[data-nh-header]").forEach(build);
+    document.querySelectorAll(".nh-top").forEach(meta);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
