@@ -240,3 +240,81 @@ video.lb-m { cursor: default; }
 .lb-nav button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; color: var(--ink); }
 @media (max-width: 720px) { .lb-stage { margin: 20px 20px 0; } .lb-bar { padding: 14px 20px 24px; } }
 @media (prefers-reduced-motion: reduce) { .lb, .lb-m { transition: none !important; } .lb-m { animation: none; } }
+
+/* ---- Info page, editorial: numbered sections under hairline rules, and each list set as a ruled
+   table with the years in their own column on the right. Type stays as set above. ---- */
+:root { --rule: rgb(22 22 29 / .1); }
+@media (prefers-color-scheme: dark) { :root { --rule: rgb(255 255 255 / .12); } }
+.info { counter-reset: sec; }
+.info section { margin-bottom: 0; padding: 14px 0 64px; border-top: 1px solid var(--rule); }
+.info section .label::before { counter-increment: sec; content: counter(sec, decimal-leading-zero); display: inline-block; width: 26px; font-variant-numeric: tabular-nums; }
+.info section li { padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.info section li:first-child { padding-top: 0; }
+.info ul.exp-list li, .info ul.static li { grid-template-columns: minmax(0, 1fr) auto; justify-content: stretch; }
+.info ul.exp-list .year { text-align: right; }
+.info ul.exp-list li:hover .year, .info ul.exp-list .year { transform: none; }
+.info header { padding-bottom: 8px; }
+/* Rows arrive one after another */
+@media (prefers-reduced-motion: no-preference) {
+  .info section li { animation: in .8s var(--ease-out) both; }
+  .info section li:nth-child(2) { animation-delay: .05s; } .info section li:nth-child(3) { animation-delay: .1s; }
+  .info section li:nth-child(4) { animation-delay: .15s; } .info section li:nth-child(5) { animation-delay: .2s; }
+}
+@media (max-width: 720px) { .info section { padding-bottom: 40px; } .info header { margin-bottom: 40px; } }
+@media (max-width: 899px) { .info .intro p { font-size: 20px; line-height: 26px; letter-spacing: -0.015em; } .info section .label { color: var(--ink); font-weight: 500; } }
+
+/* ======================================================================
+   Swiss grid (900px and up): twelve columns between fixed 36px margins with 24px gutters.
+   Everything hangs off the same lines: labels in columns 1–3, text from column 4,
+   the Work page's dial in 4–6 and its images in 7–12.
+   ====================================================================== */
+:root { --m: 36px; --g: 24px; --col: calc((100vw - 2 * var(--m) - 11 * var(--g)) / 12); --c4: calc(var(--m) + 3 * (var(--col) + var(--g))); --c7: calc(var(--m) + 6 * (var(--col) + var(--g))); }
+@media (min-width: 900px) {
+  body { padding-left: var(--m); padding-right: var(--m); }
+  main { max-width: none; }
+  .nav, .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); }
+  .nav > :first-child, .grid > :first-child { grid-column: 1 / 4; }
+  .nav > :nth-child(2) { grid-column: 4 / 13; }
+  .grid > :nth-child(2) { grid-column: 4 / 10; }
+  .unlock { margin-left: calc(3 * (var(--col) + var(--g))); }
+  .unlock .gate-form, .unlock .unlock-msg { margin-left: 0; }
+
+  /* Info, after the Swiss grid posters: one strong vertical at column 4. Everything that is a key (the role,
+     the years) hangs right-aligned against it from columns 1–3; everything that is content starts on it.
+     The lists sit side by side on column lines 4, 7 and 10 as plain stacks: no rules, no numbers,
+     whitespace and alignment do the separating. A steady 18px line throughout. */
+  main.info { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); align-items: start; }
+  main.info > .nav, main.info > header { grid-column: 1 / 13; }
+  main.info > header { margin-bottom: 126px; padding-bottom: 0; }
+  main.info .role { text-align: right; }
+  main.info .intro { grid-column: 4 / 9; }
+  main.info > section { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--g); padding: 0; border-top: 0; }
+  main.info > section:nth-of-type(1) { grid-column: 1 / 7; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  main.info > section:nth-of-type(2) { grid-column: 7 / 10; }
+  main.info > section:nth-of-type(3) { grid-column: 10 / 13; }
+  main.info > section.grid > * { grid-column: 1 / -1; }
+  main.info > section.grid:nth-of-type(1) > * { grid-column: 4 / 7; }
+  main.info > section.grid:nth-of-type(1) > ul { grid-column: 1 / 7; }
+  main.info section .label { line-height: 18px; padding: 0 0 18px; margin: 0; border: 0; }
+  main.info section .label::before { content: none; }
+  main.info section li, main.info section li:first-child { display: block; padding: 0; line-height: 18px; border: 0; }
+  main.info section li .dot, main.info section li .year:empty { display: none; }
+  main.info section li .line { transform: none !important; }
+  main.info section ul.exp-list li { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: var(--g); }
+  main.info section ul.exp-list .year { grid-column: 1 / 4; order: 0; text-align: right; transform: none !important; }
+  main.info section ul.exp-list .line { grid-column: 4 / 7; }
+  main.info section li:hover { color: var(--ink); }
+  /* Type does the hierarchy, as on the posters: one statement set large on column 4, the lists left small,
+     and the list names (the keys) in the heavier weight. The role shares the statement's first baseline. */
+  main.info > header { align-items: baseline; }
+  main.info .intro { grid-column: 4 / 11; }
+  main.info .intro p { max-width: none; margin: 0; font-size: 32px; line-height: 36px; letter-spacing: -0.025em; font-weight: 400; }
+  main.info section .label { color: var(--ink); font-weight: 500; }
+  main.info section ul a.name:hover { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  /* Work (dial): the label in columns 1–3, the dial from column 4, the images in columns 7–12 */
+  html.wheel-on .work { left: var(--m); width: calc(100vw - 2 * var(--m)); }
+  html.wheel-on .work .wheel { grid-column: 4 / 7; }
+  html.wheel-on .peek { left: var(--c7); width: calc(6 * var(--col) + 5 * var(--g)); transform: none; }
+  html.wheel-on .unlock { left: var(--c4); }
+}
+
