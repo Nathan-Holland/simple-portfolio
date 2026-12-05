@@ -130,7 +130,7 @@ li[data-gallery]:focus-visible { outline: 2px solid currentColor; outline-offset
    down so the active name sits on the centre line, with the others fading and drifting away
    from it; the active project's image sits on the right. Scroll, arrow keys or a click step
    through; clicking the active project (or its image) opens its images. ---- */
-.count, .hint { display: none; }
+.count { display: none; }
 .peek .ph { display: none; }
 html.wheel-on, html.wheel-on body { height: 100%; overflow: hidden; }
 html.wheel-on .work { position: fixed; left: 36px; top: calc(50% - 13px); width: 760px; margin: 0; }
@@ -156,7 +156,6 @@ html.wheel-on .peek.can-open { pointer-events: auto; cursor: pointer; }
 html.wheel-on .peek > * { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 6px; object-fit: cover; opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(-14px); transition: clip-path .7s var(--ease), opacity .35s var(--ease), transform .7s var(--ease); }
 html.wheel-on .peek > .on { opacity: 1; clip-path: inset(0 0 0 0); transform: none; }
 html.wheel-on .peek .ph { display: grid; place-items: center; padding: 24px; text-align: center; background: rgb(128 128 128 / .1); font-size: 28px; line-height: 1.1; font-weight: 500; letter-spacing: -.02em; }
-html.wheel-on .hint { display: block; position: fixed; left: 36px; bottom: 28px; color: var(--mute); }
 @media (prefers-reduced-motion: reduce) {
   html.wheel-on .wheel, html.wheel-on .wheel li, html.wheel-on .wheel li *, html.wheel-on .wheel li .dot::before { transition: none !important; }
   html.wheel-on .peek > * { transition: opacity .2s !important; clip-path: none !important; transform: none !important; }
