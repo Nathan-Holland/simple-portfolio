@@ -263,3 +263,20 @@ video.lb-m { cursor: default; }
   html.wheel-on .peek { left: var(--c7); width: calc(6 * var(--col) + 5 * var(--g)); transform: none; }
   html.wheel-on .unlock { left: var(--c4); }
 }
+
+/* Experience: the job title is always visible so the progression reads at a glance */
+ul.exp-list .desc { opacity: 1; transform: none; margin-left: 0; white-space: nowrap; }
+@media (max-width: 720px) { ul.exp-list .desc { white-space: normal; } }
+
+/* Career list: company, title and dates sit in three fixed columns so every date lines up */
+ul.career li { grid-template-columns: 112px 200px auto; column-gap: 16px; justify-content: start; }
+ul.career .line { display: contents; }
+ul.career .name { grid-column: 1; grid-row: 1; }
+ul.career .desc { grid-column: 2; grid-row: 1; margin: 0; white-space: nowrap; }
+ul.career .year { grid-column: 3; grid-row: 1; order: 0; text-align: left; }
+@media (max-width: 720px) {
+  ul.career li { grid-template-columns: minmax(0, 1fr) auto; }
+  ul.career .name { grid-column: 1; grid-row: 1; }
+  ul.career .year { grid-column: 2; grid-row: 1; }
+  ul.career .desc { grid-column: 1 / -1; grid-row: 2; white-space: normal; }
+}
