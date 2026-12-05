@@ -13,9 +13,9 @@ export const config = {
   runtime: "nodejs",
   matcher: [
     // Info ("/") and the work page are public, and so are /gallery and /preview.
-    // Behind the portfolio password: /locked (pictures and videos of the locked projects) and the old timeline page.
+    // Behind the portfolio password: /locked (pictures and videos of the locked projects).
     // Admin is private (see api/_site-auth.js).
-    "/locked/:path*", "/admin.html", "/timeline.html",
+    "/locked/:path*", "/admin.html",
     // Private: start page, personal tools, admin
     "/home", "/home/:path*",
     "/weight", "/weight/:path*",

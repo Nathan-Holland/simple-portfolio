@@ -610,6 +610,12 @@
       .filter((i) => active !== SAVINGS && (active === BOUGHT ? i.bought : !i.bought && (active === ALL || i.category === active)))
       .sort(SORTS[sortBy].fn);
     const shownIds = new Set(shown.map((i) => i.id));
+    // The running total of what's on show, set large in brackets under the title
+    const tally = $("tally");
+    if (tally) {
+      tally.closest(".tally").hidden = active === SAVINGS || !shown.length;
+      tally.textContent = "(" + money(shown.reduce((sum, i) => sum + (Number(i.price) || 0), 0)) + ")";
+    }
 
     leaveTween?.kill();
     leaveTween = null;

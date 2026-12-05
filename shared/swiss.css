@@ -1,3 +1,20 @@
+/* ============ Typeface: Suisse Int'l (trial files in /Suisse Int'l Trial) ============
+   Replaces Inter everywhere. Inter stays in the stack as the fallback for any character the
+   trial cut doesn't include. */
+@font-face { font-family: "Suisse Intl"; src: url("/Suisse%20Int%27l%20Trial/SuisseIntlTrial-Regular.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Suisse Intl"; src: url("/Suisse%20Int%27l%20Trial/SuisseIntlTrial-RegularItalic.otf") format("opentype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Suisse Intl"; src: url("/Suisse%20Int%27l%20Trial/SuisseIntlTrial-Book.otf") format("opentype"); font-weight: 450; font-style: normal; font-display: swap; }
+@font-face { font-family: "Suisse Intl"; src: url("/Suisse%20Int%27l%20Trial/SuisseIntlTrial-Medium.otf") format("opentype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Suisse Intl"; src: url("/Suisse%20Int%27l%20Trial/SuisseIntlTrial-SemiBold.otf") format("opentype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Suisse Intl"; src: url("/Suisse%20Int%27l%20Trial/SuisseIntlTrial-Bold.otf") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Suisse Intl"; src: url("/Suisse%20Int%27l%20Trial/SuisseIntlTrial-Light.otf") format("opentype"); font-weight: 300; font-style: normal; font-display: swap; }
+:root {
+  --suisse: "Suisse Intl", "InterVariable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--suisse); --font-display: var(--suisse); --font-mono: var(--suisse);
+  --u-sans: var(--suisse); --sans: var(--suisse);
+}
+body, body *:not(code, pre, kbd, samp, svg, svg *) { font-family: var(--suisse) !important; font-feature-settings: normal !important; }
+
 /* Swiss layer for every page on nate-holland.com, loaded last.
    From the Swiss grid posters (Zürich / Basel, International Typographic Style):
 
@@ -20,37 +37,37 @@
   --span3: calc(3 * var(--col) + 2 * var(--g));
 
   /* Paper and ink. Surfaces are paper too: modules are marked by rules, not fills. */
-  --canvas: #FFFFFF;
-  --surface: #FFFFFF;
-  --raised: #FFFFFF;
-  --subtle: #FFFFFF;
+  --canvas: #0C0C0C;
+  --surface: #0C0C0C;
+  --raised: #0C0C0C;
+  --subtle: #0C0C0C;
   --tray: transparent;
-  --floating: #FFFFFF;
+  --floating: #141414;
   --field: transparent;
   --control: transparent;
   --control-hover: transparent;
-  --track: #E3E3E3;
-  --track-strong: #C8C8C8;
-  --fg: #0A0A0A;
-  --fg-muted: #5C5C5C;
-  --fg-subtle: #9B9B9B;
-  --line: #E3E3E3;
-  --line-strong: #0A0A0A;
+  --track: #262626;
+  --track-strong: #3D3D3D;
+  --fg: #F1F1F1;
+  --fg-muted: rgb(255 255 255 / .42);
+  --fg-subtle: rgb(255 255 255 / .28);
+  --line: rgb(255 255 255 / .12);
+  --line-strong: rgb(255 255 255 / .32);
   --hover: transparent;
   --selected: transparent;
-  --image: #EEEEEE;
+  --image: #161616;
 
   /* No shadows. Fields get a hairline underneath; anything floating gets a hairline frame in ink. */
-  --shadow-xs: inset 0 -1px 0 #0A0A0A;
+  --shadow-xs: inset 0 -1px 0 rgb(255 255 255 / .32);
   --shadow-sm: none;
-  --shadow-md: 0 0 0 1px #0A0A0A;
-  --shadow-lg: 0 0 0 1px #0A0A0A;
+  --shadow-md: 0 0 0 1px rgb(255 255 255 / .32);
+  --shadow-lg: 0 0 0 1px rgb(255 255 255 / .32);
   --shadow-button: none;
   --shadow-primary: none;
   --shadow-danger: none;
-  --shadow-menu: 0 0 0 1px #0A0A0A;
+  --shadow-menu: 0 0 0 1px rgb(255 255 255 / .32);
   --shadow-skeuomorphic: none;
-  --shadow-focus: 0 0 0 2px #FFFFFF, 0 0 0 3px #0A0A0A;
+  --shadow-focus: 0 0 0 2px #0C0C0C, 0 0 0 3px #F1F1F1;
 
   /* Square corners */
   --radius-xs: 0px; --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; --radius-xl: 0px;
@@ -58,27 +75,25 @@
   --radius: 0px; --nh-radius: 0px;
 
   /* One family, one weight */
-  --font-mono: "InterVariable", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "InterDisplay", "InterVariable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-weight-medium: 400; --font-weight-semibold: 400; --font-weight-bold: 400;
 
   /* Type scale: display, statement, numeral, body, caption */
-  --t-display: clamp(56px, 8vw, 148px);
-  --t-statement: clamp(22px, 2.2vw, 32px);
-  --t-numeral: clamp(40px, 4.4vw, 72px);
-  --t-body: 14px;
-  --t-caption: 11px;
+  --t-display: 12px;
+  --t-statement: 12px;
+  --t-numeral: 24px;
+  --t-body: 12px;
+  --t-caption: 12px;
 
   /* Spanish (its own build) */
-  --color-bg-secondary: #FFFFFF;
-  --color-bg-primary: #FFFFFF;
-  --color-bg-tertiary: #FFFFFF;
-  --color-border-secondary: #E3E3E3;
-  --color-border-primary: #0A0A0A;
-  --text-display-lg: clamp(56px, 8vw, 148px);
+  --color-bg-secondary: #0C0C0C;
+  --color-bg-primary: #0C0C0C;
+  --color-bg-tertiary: #141414;
+  --color-border-secondary: rgb(255 255 255 / .12);
+  --color-border-primary: rgb(255 255 255 / .32);
+  --text-display-lg: 32px;
   --text-display-lg--line-height: 0.9;
   --text-display-lg--letter-spacing: -0.045em;
-  --text-display-md: clamp(44px, 9vw, 72px);
+  --text-display-md: 28px;
   --text-display-md--line-height: 0.95;
   --text-display-md--letter-spacing: -0.04em;
 }
@@ -86,7 +101,7 @@
 
 html { font-variant-numeric: tabular-nums; }
 body *, body *::before, body *::after { font-weight: 400 !important; }
-::selection { background: #0A0A0A; color: #FFFFFF; }
+::selection { background: #F1F1F1; color: #0C0C0C; }
 
 /* ============ Poster furniture (tools) ============ */
 body:has(.nh-top) { background: var(--canvas); }
@@ -212,7 +227,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, 
 .btn:not(.dark):hover, .pill-btn:hover, .chip-btn:hover, .sort-btn:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .btn svg, .pill-btn svg { color: currentColor; }
 .btn.dark, .pill-btn.dark, .pill-btn.primary, button.bg-brand-solid {
-  background: var(--fg) !important; color: #FFFFFF !important; padding: 0 18px !important; border-radius: 0 !important;
+  background: var(--fg) !important; color: #0C0C0C !important; padding: 0 18px !important; border-radius: 0 !important;
 }
 .btn + .btn:not(.dark) { margin-left: 12px; }
 .chip-btn { color: var(--fg-muted); }
@@ -291,14 +306,6 @@ body:has(.nh-hero) .app, body:has(.nh-hero) .tabs {
   }
   body:has(.greet) .greet { padding: 0; margin: 36px 0 72px; }
 
-  /* Wishlist: products in a modular rhythm, one large field then smaller ones */
-  body:has(> .toolbar) .grid { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; column-gap: var(--g) !important; row-gap: 54px !important; }
-  body:has(> .toolbar) .grid > .card { grid-column: span 3; }
-  body:has(> .toolbar) .grid > .card:nth-child(7n+1 of .card:not([hidden])) { grid-column: span 6; }
-  body:has(> .toolbar) .grid > .card:nth-child(7n+4 of .card:not([hidden])),
-  body:has(> .toolbar) .grid > .card:nth-child(7n+5 of .card:not([hidden])),
-  body:has(> .toolbar) .grid > .card:nth-child(7n+6 of .card:not([hidden])) { grid-column: span 4; }
-  body:has(> .toolbar) .grid > .card:nth-child(7n of .card:not([hidden])) { grid-column: 4 / span 6; }
   body:has(> .toolbar) .hero:has(> h1) > h1 { grid-column: 1 / 10; grid-row: 1; }
   body:has(> .toolbar) .hero > .eyebrow { grid-column: 10 / 13; grid-row: 1; margin: 0; }
 
@@ -308,26 +315,6 @@ body:has(.nh-hero) .app, body:has(.nh-hero) .tabs {
   .u-hero h1 { grid-column: 1 / 7; }
   .u-hero p.u-hero-sub { grid-column: 7 / 12; padding-bottom: .4em; }
 }
-
-/* Wishlist product text: meta small, name in ink; the large ones get a statement-size name */
-body:has(> .toolbar) .card .info { padding: 12px 0 0 !important; }
-body:has(> .toolbar) .card .meta { font-size: 12px; color: var(--fg-muted); }
-body:has(> .toolbar) .card .name { font-size: 14px; line-height: 18px; }
-@media (min-width: 900px) {
-  body:has(> .toolbar) .card:nth-child(7n+1 of .card:not([hidden])) .name, body:has(> .toolbar) .card:nth-child(7n of .card:not([hidden])) .name { font-size: var(--t-statement); line-height: 1.12; letter-spacing: -0.02em; }
-}
-
-/* ============ Old portfolio pages (timeline, case studies) ============ */
-body:is(.timeline-page, .case-study) :is([class*="mono"], .tl-detail-year, .tl-tags li, .tl-count, .tl-hint) { font-family: "InterVariable", "Inter", sans-serif !important; }
-body.timeline-page *, body.case-study * { text-transform: none !important; letter-spacing: normal; }
-.tl-detail-wrap { left: var(--c4); width: calc(6 * var(--col) + 5 * var(--g)); transform: translateY(-50%); text-align: left; }
-.tl-detail h2 { font-family: var(--font-display); font-size: clamp(44px, 5.5vw, 96px); line-height: .95; letter-spacing: -0.045em; margin-left: -0.04em; margin-bottom: 18px; }
-.tl-detail-year { margin-bottom: 36px; color: var(--text); }
-.tl-detail-company { margin-bottom: 18px; }
-.tl-detail-blurb { margin: 0 0 18px; max-width: calc(4 * var(--col) + 3 * var(--g)); }
-.tl-tags { justify-content: flex-start; }
-.tl-tags li { border: 0 !important; border-radius: 0; padding: 0 !important; }
-.tl-bar { padding: 24px var(--m); }
 
 /* ============ Leftover boxes ============ */
 .u-eyebrow svg { display: none; }
@@ -346,7 +333,7 @@ aside kbd, aside [class*="ring-1"]:not(:has(input)) { --tw-ring-shadow: 0 0 #000
 .top.nh-top > .top-actions { grid-column: 10 / 13; grid-row: 1; justify-self: end; }
 .site-menu-list, .sort-menu {
   padding: 12px 18px !important; border-radius: 0 !important; background: #FFFFFF !important;
-  box-shadow: 0 0 0 1px #0A0A0A !important; min-width: 220px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .32) !important; min-width: 220px;
 }
 .site-menu-list li + li, .sort-menu li + li { margin-top: 0 !important; }
 .site-menu-list a, .sort-menu li, .sort-menu [role="option"] {
@@ -358,3 +345,76 @@ aside kbd, aside [class*="ring-1"]:not(:has(input)) { --tw-ring-shadow: 0 0 #000
 .site-menu-list a svg, .site-menu-list a .tick, .sort-menu li svg { display: none !important; }
 .site-menu-list .menu-sep { height: 1px; padding: 0 !important; margin: 9px -18px !important; background: var(--fg) !important; }
 .lock-btn, .icon-btn.lock-btn { box-shadow: none !important; background: transparent !important; }
+
+/* ======================================================================
+   The Work page's style, everywhere (it is the reference: work.html).
+   Black paper and light ink; one small size (12px) for nearly everything; a quiet top row;
+   every page head reads like "Work 01 / 07": the title in the label columns 1–3, its line
+   in muted text from column 4. Modules sit under faint hairlines. Pictures are figures.
+   ====================================================================== */
+html, body { background: #0C0C0C !important; color: var(--fg); color-scheme: dark; }
+body { font-size: 12px; line-height: 1.45; letter-spacing: -0.003em; }
+body:has(.nh-top, > .toolbar)::after { content: none !important; }
+
+/* Page heads: title as a label in columns 1–3, the line beside it from column 4 */
+.nh-hero, .hero:has(> h1), .greet { margin: 36px 0 72px !important; align-items: baseline !important; position: static !important; display: grid !important; width: auto !important; }
+.nh-hero h1, .hero:has(> h1) > h1, .greet h1, .u-hero h1 {
+  font-size: 12px !important; line-height: 1.45 !important; letter-spacing: -0.003em !important; margin: 0 !important;
+  writing-mode: horizontal-tb !important; transform: none !important; color: var(--fg) !important; text-transform: none !important;
+}
+.nh-eyebrow, .hero > .eyebrow { margin: 0 !important; color: var(--fg-muted) !important; font-size: 12px !important; text-align: left !important; }
+.nh-hero .nh-sub, .u-hero p.u-hero-sub, .greet p { font-size: 12px !important; line-height: 1.45 !important; letter-spacing: -0.003em !important; color: var(--fg-muted) !important; }
+@media (min-width: 900px) {
+  .nh-hero > *, .hero:has(> h1) > *, .greet > * { grid-column: 4 / 10 !important; grid-row: auto !important; }
+  .nh-hero h1, .hero:has(> h1) > h1, .greet h1 { grid-column: 1 / 4 !important; grid-row: 1 !important; }
+  .nh-hero > :not(h1), .hero:has(> h1) > :not(h1), .greet > :not(h1) { grid-row: 1 !important; }
+  .nh-hero > :not(h1) + :not(h1), .hero:has(> h1) > :not(h1) + :not(h1) { grid-row: 2 !important; }
+  body:has(#tabs) .tabs, body:has(#tabs) .app { margin-top: 0 !important; }
+  .u-hero { margin-top: 36px !important; margin-bottom: 72px !important; }
+  .u-hero h1 { grid-column: 1 / 4 !important; } .u-hero p.u-hero-sub { grid-column: 4 / 10 !important; padding: 0 !important; }
+}
+
+/* Modules: a faint hairline, small titles */
+.card, .stat, .side .card, #root [class*="card"]:not([class*="cards"]), .u-card, main .rounded-2xl, main .rounded-xl { border-top-color: var(--line) !important; }
+.card h2, .card h3, .sub-head h3, .side-head h3, .empty h2, .empty h3, .empty .title { font-size: 12px !important; line-height: 1.45 !important; letter-spacing: -0.003em !important; }
+.eyebrow, .stat .l, .field > label, .field > .label { font-size: 12px; color: var(--fg-muted); }
+.stat .v { font-size: var(--t-numeral) !important; letter-spacing: -0.02em !important; margin: 12px 0 6px !important; }
+.field input, .field textarea, .input input, select.select, .search input, .search-box, .gate-input,
+.row.editing input, .merge select, main input[type="text"], main input[type="number"], main input[type="search"], main textarea { box-shadow: inset 0 -1px 0 var(--line-strong) !important; color: var(--fg); }
+input, textarea, select, button { color: inherit; }
+.nh-menu-list, .site-menu-list, .sort-menu { background: #141414 !important; }
+
+/* Wishlist: products as figures, four to a row, each captioned like the Work page's "Fig. 01" */
+body:has(> .toolbar) .grid#grid { counter-reset: fig; row-gap: 36px !important; }
+@media (min-width: 900px) {
+  body:has(> .toolbar) .grid#grid { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)) !important; column-gap: var(--g) !important; }
+  body:has(> .toolbar) .grid > .card { grid-column: span 3; }
+}
+body:has(> .toolbar) .grid > .card { counter-increment: fig; background: none !important; translate: none !important; }
+body:has(> .toolbar) .grid > .card:not([hidden]) { counter-increment: fig; }
+body:has(> .toolbar) .grid > .card .media { background: var(--image) !important; }
+body:has(> .toolbar) .grid > .card .info { padding: 9px 0 0 !important; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; }
+body:has(> .toolbar) .grid > .card .info::before { content: "Fig. " counter(fig, decimal-leading-zero); color: var(--fg-muted); }
+body:has(> .toolbar) .grid > .card .meta { display: none; }
+body:has(> .toolbar) .grid > .card .name, body:has(> .toolbar) .grid > .card .price { font-size: 12px !important; line-height: 1.45 !important; letter-spacing: -0.003em !important; margin: 0; }
+body:has(> .toolbar) .grid > .card .price { color: var(--fg-muted); text-align: right; }
+body:has(> .toolbar) .grid > .card:hover .name { text-decoration: none; color: var(--fg); }
+body:has(> .toolbar) .grid > .card:hover .media img { opacity: .85; }
+body:has(> .toolbar) .tally { margin: 0; font-size: 12px; color: var(--fg-muted); }
+body:has(> .toolbar) .tally-key { margin-right: .5em; }
+body:has(> .toolbar) .filters .count { margin-left: .4em; color: var(--fg-muted); }
+
+/* One size, as on the Work page: all text 12px. Only a few figures stay larger (stat values,
+   the temperature). */
+body *:not(svg):not(svg *):not(.stat .v):not(.stat .v *):not(.temp) { font-size: 12px !important; }
+body :is(h1, h2, h3, h4, p, .label, .what, .es-text) { letter-spacing: -0.003em !important; }
+
+/* Wishlist head: the update line beside the title, the running total under it */
+@media (min-width: 900px) { body:has(> .toolbar) .hero > .tally { grid-row: 2 !important; } }
+body:has(> .toolbar) .needs-badge { background: #1F1F1F !important; color: var(--fg) !important; box-shadow: none !important; backdrop-filter: none !important; }
+body:has(> .toolbar) .needs-badge * { color: inherit !important; }
+@media (min-width: 900px) {
+  .nh-hero > .nh-eyebrow, .hero:has(> h1) > .eyebrow { grid-row: 1 !important; }
+  .nh-hero > .nh-sub, .hero:has(> h1) > .tally { grid-row: 2 !important; }
+  .nh-hero:not(:has(.nh-eyebrow)) > .nh-sub { grid-row: 1 !important; }
+}
