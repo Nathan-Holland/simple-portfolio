@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://rsms.me/">
 <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
-<link rel="stylesheet" href="/site.css?v=16">
+<link rel="stylesheet" href="/site.css?v=18">
 </head>
 <body>
   <main>
@@ -36,11 +36,11 @@
     <!-- Locked projects aren't in this page at all: they live in /locked/projects.json, behind the portfolio
          password, and site.js adds them to the list once this browser has it. The password goes to /api/login. -->
     <form class="unlock" id="unlock" autocomplete="off" hidden>
-      <p class="unlock-msg" id="unlockMsg">Some projects are password protected. <a href="mailto:nathanholland14@gmail.com" data-copy-email>Email me</a> for access.</p>
       <div class="gate-form">
-        <input class="gate-input" id="unlockPw" type="password" placeholder="Password" aria-label="Password for locked projects" spellcheck="false" autocomplete="current-password">
+        <input class="gate-input" id="unlockPw" type="password" placeholder="Password for hidden projects" aria-label="Password for hidden projects" spellcheck="false" autocomplete="current-password">
         <button class="gate-submit" type="submit" aria-label="Unlock">→</button>
       </div>
+      <p class="unlock-msg" id="unlockMsg" role="status" aria-live="polite"></p>
     </form>
   </main>
   <div class="gal" id="gal" role="region" aria-label="Project images" aria-hidden="true">
@@ -48,7 +48,7 @@
     <div class="gal-imgs" id="galImgs"></div>
   </div>
   <div class="peek" id="peek" aria-hidden="true"></div>
-  <script src="/site.js?v=14"></script>
+  <script src="/site.js?v=15"></script>
   <script src="/email.js?v=1"></script>
 </body>
 </html>

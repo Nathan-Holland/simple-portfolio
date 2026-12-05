@@ -183,8 +183,12 @@ html.wheel-on .peek .ph { display: grid; place-items: center; padding: 24px; tex
 /* Password field for the hidden projects on the work page (site.js). Wide screens: at the bottom, under the list. */
 .unlock { margin-top: 40px; }
 .unlock[hidden] { display: none; }
-.unlock-msg { color: var(--mute); margin-bottom: 8px; }
-.unlock .gate-form { max-width: 280px; }
+.unlock-msg { color: var(--mute); margin-top: 8px; }
+.unlock-msg:empty { display: none; }
+.unlock .gate-form { width: 254px; max-width: calc(100% - 26px); margin-left: 26px; border-bottom-color: transparent; }
+.unlock .gate-form:hover { border-bottom-color: var(--line); }
+.unlock .gate-form:focus-within { border-bottom-color: var(--ink); }
+.unlock .unlock-msg { margin-left: 26px; }
 .unlock.checking .gate-form { opacity: .5; }
 .unlock.nudge .gate-form { border-color: var(--ink); }
 /* "Hidden project" stand-in rows and their stage placeholder */

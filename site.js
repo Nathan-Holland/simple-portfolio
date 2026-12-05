@@ -201,7 +201,6 @@
   /* ---- Locked projects: not in the page at all. They live in /locked/projects.json, behind the portfolio
      password (middleware.js), and are added to the top of the list once this browser has it. ---- */
   var form = document.getElementById("unlock"), pw = document.getElementById("unlockPw"), msg = document.getElementById("unlockMsg");
-  var intro = msg ? msg.innerHTML : "";
   function row(p) {
     var li = document.createElement("li");
     li.dataset.title = p.title; li.dataset.gallery = p.gallery; li.tabIndex = 0; li.setAttribute("role", "button");
@@ -252,7 +251,7 @@
         wrong(projects === false ? "That password didn’t work." : "Couldn’t load the projects. Try again.");
       });
   });
-  if (pw) pw.addEventListener("input", function () { if (msg.innerHTML !== intro) msg.innerHTML = intro; });
+  if (pw) pw.addEventListener("input", function () { msg.textContent = ""; });
   // Signed in already (this browser entered the password before)? Then show them straight away.
   loadLocked().then(function (projects) { if (projects) addLocked(projects); else if (form) form.hidden = false; });
 
