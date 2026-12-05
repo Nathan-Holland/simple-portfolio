@@ -340,3 +340,21 @@ aside input, aside [class*="ring-1"]:has(> input), main [class*="ring-1"]:has(> 
   --tw-ring-shadow: 0 0 #0000 !important; box-shadow: inset 0 -1px 0 var(--fg) !important; border-radius: 0 !important; background: transparent !important;
 }
 aside kbd, aside [class*="ring-1"]:not(:has(input)) { --tw-ring-shadow: 0 0 #0000 !important; box-shadow: none !important; }
+
+/* ============ Wishlist: its own menu, styled like the shared one ============ */
+.top.nh-top > .site-menu { grid-column: 1; grid-row: 1; }
+.top.nh-top > .top-actions { grid-column: 10 / 13; grid-row: 1; justify-self: end; }
+.site-menu-list, .sort-menu {
+  padding: 12px 18px !important; border-radius: 0 !important; background: #FFFFFF !important;
+  box-shadow: 0 0 0 1px #0A0A0A !important; min-width: 220px;
+}
+.site-menu-list li + li, .sort-menu li + li { margin-top: 0 !important; }
+.site-menu-list a, .sort-menu li, .sort-menu [role="option"] {
+  padding: 3px 0 !important; border-radius: 0 !important; background: none !important; font-size: 14px; color: var(--fg-muted);
+}
+.site-menu-list a:hover, .site-menu-list a:focus-visible, .site-menu-list a[aria-current="page"],
+.sort-menu li:hover, .sort-menu li[aria-selected="true"] { color: var(--fg); background: none !important; }
+.site-menu-list a[aria-current="page"]::before, .sort-menu li[aria-selected="true"]::before { content: "→"; margin-right: 6px; }
+.site-menu-list a svg, .site-menu-list a .tick, .sort-menu li svg { display: none !important; }
+.site-menu-list .menu-sep { height: 1px; padding: 0 !important; margin: 9px -18px !important; background: var(--fg) !important; }
+.lock-btn, .icon-btn.lock-btn { box-shadow: none !important; background: transparent !important; }
