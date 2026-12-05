@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://rsms.me/">
 <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
-<link rel="stylesheet" href="/site.css?v=18">
+<link rel="stylesheet" href="/site.css?v=28">
 </head>
 <body>
   <main>
@@ -26,11 +26,13 @@
       <ul class="wheel">
           <!-- Stand-ins for the locked projects (see the note on the form below); site.js swaps them for the real ones.
                Their pictures are heavily blurred public copies (preview/hidden-*.jpg); the real ones stay in /locked. -->
-          <li data-title="Hidden project" data-hidden data-img="/preview/hidden-1.jpg" tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">Hidden project</span><span class="desc">Password protected</span></div></li>
-          <li data-title="Hidden project" data-hidden data-img="/preview/hidden-2.jpg" tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">Hidden project</span><span class="desc">Password protected</span></div></li>
-          <li data-title="BigWedge" data-cms="wedge" data-img="/preview/bigwedge.jpg" data-gallery="/gallery/bigwedge-1.jpg" tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">BigWedge</span><span class="desc">Freelance</span></div></li>
-          <li data-title="Tottenham Hotspur" data-cms="tottenham" data-img="/preview/tottenham.jpg" data-gallery="/gallery/tottenham-1.jpg" tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">Tottenham Hotspur</span><span class="desc">Freelance</span></div></li>
-          <li data-title="OpenFortune" data-cms="openfortune" data-img="/preview/openfortune.jpg" data-gallery="/gallery/openfortune-1.jpg" tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">OpenFortune</span><span class="desc">Series Eight</span></div></li>
+          <li data-title="Hidden project" data-hidden data-img="/preview/hidden-1.jpg" tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">Hidden project</span></div></li>
+          <li data-title="Hidden project" data-hidden data-img="/preview/hidden-2.jpg" tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">Hidden project</span></div></li>
+          <li data-title="Preply" data-gallery="/gallery/main_video_clipped.mp4|/gallery/preply-02.jpg|/gallery/preply-05.jpg|/gallery/preply-06.jpg|/gallery/preply-11.jpg" tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">Preply</span></div></li>
+          <li data-title="BigWedge" data-cms="wedge" data-img="/preview/bigwedge.jpg" data-gallery="/gallery/bigwedge-1.jpg" tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">BigWedge</span></div></li>
+          <li data-title="Tottenham Hotspur" data-cms="tottenham" data-img="/preview/tottenham.jpg" data-gallery="/gallery/tottenham-1.jpg" tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">Tottenham Hotspur</span></div></li>
+          <li data-title="RandCards" data-cms="randcards" data-img="/preview/randcards.jpg" data-gallery="/gallery/randcards-1.jpg" tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">RandCards</span></div></li>
+          <li data-title="OpenFortune" data-cms="openfortune" data-img="/preview/openfortune.jpg" data-gallery="/gallery/openfortune-1.jpg" tabindex="0" role="button"><div class="line"><span class="dot" aria-hidden="true"></span><span class="name">OpenFortune</span></div></li>
       </ul>
     </section>
     <!-- Locked projects aren't in this page at all: they live in /locked/projects.json, behind the portfolio
@@ -43,12 +45,8 @@
       <p class="unlock-msg" id="unlockMsg" role="status" aria-live="polite"></p>
     </form>
   </main>
-  <div class="gal" id="gal" role="region" aria-label="Project images" aria-hidden="true">
-    <div class="gal-bar"><div class="gal-title" id="galTitle"></div><button class="gal-close" id="galClose" type="button">Close</button></div>
-    <div class="gal-imgs" id="galImgs"></div>
-  </div>
   <div class="peek" id="peek" aria-hidden="true"></div>
-  <script src="/site.js?v=15"></script>
+  <script src="/site.js?v=27"></script>
   <script src="/email.js?v=1"></script>
 </body>
 </html>

@@ -76,41 +76,7 @@ ul.static .desc { opacity: 1; transform: none; transition: none; margin-left: 0;
 @media (hover: none) { .dot { display: none; } }
 
 
-/* Image preview: a picture slides in on the right while you hover a row that has one */
-/* Centred in the space to the right of the content (content ends at 36px + 760px) */
-.peek { position: fixed; left: calc(796px + (100vw - 796px) / 2); top: 50%; width: min(420px, calc(100vw - 796px - 72px)); aspect-ratio: 4 / 3; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; }
-.peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; opacity: 0; }
-@media (hover: hover) and (min-width: 1000px) {
-  /* Reveals downwards from the top edge */
-  .peek img { clip-path: inset(0 0 100% 0); transform: translateY(-14px); transition: clip-path .6s var(--ease), opacity .3s var(--ease), transform .6s var(--ease); }
-  .peek img.on { opacity: 1; clip-path: inset(0 0 0 0); transform: none; }
-}
-@media (hover: none), (max-width: 999px) { .peek { display: none; } }
-@media (prefers-reduced-motion: reduce) { .peek img { transition: opacity .2s !important; clip-path: none !important; transform: none !important; } }
-
-/* Project gallery: click a work row to open its images in a scrolling overlay */
-li[data-gallery] { cursor: pointer; }
-li[data-gallery]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
-.gal { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; opacity: 0; visibility: hidden; transition: opacity .3s var(--ease), visibility 0s .3s; }
-.gal.open { opacity: 1; visibility: visible; transition: opacity .3s var(--ease); }
-.gal-bar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: baseline; padding: 20px 36px; background: linear-gradient(var(--bg) 60%, transparent); }
-.gal-title { font-weight: 500; }
-.gal-title span { color: var(--mute); font-weight: 400; margin-left: 10px; }
-.gal-close { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
-.gal-close:hover { text-decoration-color: currentColor; }
-.gal-imgs { display: grid; gap: 16px; max-width: 1100px; margin: 0 auto; padding: 8px 36px 96px; }
-.gal-imgs img, .gal-imgs video { display: block; width: 100%; height: auto; border-radius: 6px; }
-/* Portrait videos (phone recordings) stay a readable size instead of filling the panel width */
-.gal-imgs video { max-height: calc(100vh - 140px); width: auto; max-width: 100%; justify-self: center; background: rgb(128 128 128 / .1); }
-/* On wide screens the gallery opens as a panel on the right; the list stays usable on the left */
-@media (min-width: 1100px) {
-  .gal { left: 796px; right: 0; transform: translateX(32px); transition: opacity .35s var(--ease), transform .45s var(--ease), visibility 0s .45s; }
-  .gal.open { transform: none; transition: opacity .35s var(--ease), transform .45s var(--ease); }
-  .gal.instant, .gal.instant.open { transition: none; transform: none; }
-  .gal-bar, .gal-imgs { padding-left: 32px; padding-right: 32px; }
-  li[data-gallery].current .name { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
-}
-@media (max-width: 720px) { .gal-bar { padding: 16px 20px; } .gal-imgs { padding: 8px 20px 64px; gap: 12px; } }
+.peek { display: none; }
 
 @media (max-width: 720px) {
   body { padding: 24px 20px 80px; }
@@ -131,7 +97,6 @@ li[data-gallery]:focus-visible { outline: 2px solid currentColor; outline-offset
    from it; the active project's image sits on the right. Scroll, arrow keys or a click step
    through; clicking the active project (or its image) opens its images. ---- */
 .count { display: none; }
-.peek .ph { display: none; }
 html.wheel-on, html.wheel-on body { height: 100%; overflow: hidden; }
 html.wheel-on .work { position: fixed; left: 36px; top: calc(50% - 13px); width: 760px; margin: 0; }
 html.wheel-on .work .label { line-height: 26px; display: flex; gap: 12px; }
@@ -147,18 +112,12 @@ html.wheel-on .wheel li.active .line { transform: none; }
 html.wheel-on .wheel li.active .dot::before { transform: none; }
 html.wheel-on .wheel li.active .desc { opacity: 1; transform: none; }
 html.wheel-on .wheel li:not(.active):hover { opacity: .85 !important; }
-html.wheel-on .wheel li.current .name { text-decoration: none; }
 
-/* The stage fills the same frame the gallery panel uses, so each picture shows at the size it opens at.
-   site.js sizes each picture or video to fit it, centred both ways. */
-html.wheel-on .peek { display: block; top: 70px; width: min(calc(100vw - 796px - 64px), 1036px); height: calc(100vh - 140px); aspect-ratio: auto; transform: translateX(-50%); }
+/* The board fills the frame on the right; site.js lays the active project's images out inside it. */
+html.wheel-on .peek { display: block; position: fixed; z-index: 5; left: calc(796px + (100vw - 796px) / 2); top: 70px; width: min(calc(100vw - 796px - 64px), 1036px); height: calc(100vh - 140px); transform: translateX(-50%); pointer-events: none; }
 html.wheel-on .peek.can-open { pointer-events: auto; cursor: pointer; }
-html.wheel-on .peek > * { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 6px; object-fit: cover; opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(-14px); transition: clip-path .7s var(--ease), opacity .35s var(--ease), transform .7s var(--ease); }
-html.wheel-on .peek > .on { opacity: 1; clip-path: inset(0 0 0 0); transform: none; }
-html.wheel-on .peek .ph { display: grid; place-items: center; padding: 24px; text-align: center; background: rgb(128 128 128 / .1); font-size: 28px; line-height: 1.1; font-weight: 500; letter-spacing: -.02em; }
 @media (prefers-reduced-motion: reduce) {
   html.wheel-on .wheel, html.wheel-on .wheel li, html.wheel-on .wheel li *, html.wheel-on .wheel li .dot::before { transition: none !important; }
-  html.wheel-on .peek > * { transition: opacity .2s !important; clip-path: none !important; transform: none !important; }
 }
 
 /* Password page (login.html, see login.js): the same grid as Info and Work. Label on the left;
@@ -195,3 +154,89 @@ html.wheel-on .peek .ph { display: grid; place-items: center; padding: 24px; tex
 li[data-hidden] .name { color: var(--mute); }
 @media (min-width: 721px) { .unlock { margin-left: 224px; } }
 html.wheel-on .unlock { position: fixed; left: 260px; bottom: 24px; margin: 0; z-index: 6; }
+
+/* ======================================================================
+   Editorial layer: numbered projects, figure captions under the stage picture,
+   slower curtain reveals and quieter image corners. Type stays as set above.
+   ====================================================================== */
+:root { --ease-out: cubic-bezier(.16, 1, .3, 1); }
+
+/* Work list: numbered projects */
+.wheel { counter-reset: proj; }
+.wheel li .line::before { counter-increment: proj; content: counter(proj, decimal-leading-zero); flex: none; width: 18px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.wheel li .dot { display: none; }
+@media (hover: hover) { .wheel li .line { transform: none; } }
+
+/* Wide screens: the index moves on a softer curve */
+html.wheel-on .wheel { transition: transform .8s var(--ease-out); }
+html.wheel-on .wheel li { transition: opacity .6s var(--ease), transform .8s var(--ease-out); }
+html.wheel-on .wheel li .line { transform: none; }
+html.wheel-on .wheel li .desc { transform: translateY(4px); transition: opacity .5s var(--ease), transform .6s var(--ease-out); }
+html.wheel-on .wheel li.active .desc { transform: none; }
+
+/* The dial: rows stack on the centre line and site.js turns each one about a pivot 320px to its left.
+   A dot marks the centre line; the active project steps out beside it. */
+html.wheel-on .wheel { position: relative; height: 26px; transform: none; transition: none; }
+html.wheel-on .wheel li { position: absolute; top: 0; left: 0; right: 0; transform-origin: -320px 50%;
+  transition: opacity .9s var(--ease-out), transform 1.1s var(--ease-out); }
+html.wheel-on .wheel::before { content: ""; position: absolute; left: 4px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--ink); }
+html.wheel-on .wheel li .line::before { display: none; }
+
+/* Board: all of the active project's images in a loose grid (laid out by site.js), each with its figure number.
+   On a change they lift in from the bottom one after another while settling from a slight zoom. */
+/* Outgoing: the whole board fades quickly. Incoming: each figure rises a few pixels as it fades in,
+   one after another, on a long soft ease. */
+.board { position: absolute; inset: 0; visibility: hidden; opacity: 0; transition: opacity .6s var(--ease), visibility 0s .6s; }
+.board.on { visibility: visible; opacity: 1; transition: none; }
+.board .fig { opacity: 0; transform: translateY(16px); transition: opacity .5s var(--ease), transform 0s .6s; }
+.board.on .fig { opacity: 1; transform: none;
+  transition: opacity 1.6s var(--ease-out), transform 2s var(--ease-out);
+  transition-delay: calc(.2s + var(--k) * 140ms); }
+.fig { position: absolute; margin: 0; }
+.fig .m { display: block; width: 100%; object-fit: cover; border-radius: 2px; background: rgb(128 128 128 / .08);
+  transition: opacity .3s var(--ease); }
+.fig figcaption { margin-top: 6px; height: 16px; color: var(--mute); font-variant-numeric: tabular-nums; }
+
+/* Narrow screens: each project's images under its name, two to a row (an odd first one runs full width) */
+.strip { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; align-items: start; margin: 10px 0 28px; }
+.strip .fig { position: static; }
+.strip .fig .m { height: auto; }
+.strip .fig:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.strip .fig figcaption { opacity: 1; }
+html.wheel-on .strip { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .board, .board.on, .board .fig, .fig .m { transition: none !important; transform: none !important; }
+}
+
+/* Figures can be opened */
+.board.on .fig { pointer-events: auto; cursor: zoom-in; }
+.strip .fig { cursor: zoom-in; }
+.fig:focus-visible { outline: 0; }
+.fig:focus-visible .m { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (hover: hover) {
+  .board.on:has(.fig:hover) .fig:not(:hover) .m { opacity: .55; }
+}
+
+/* Gallery view: one image as big as the screen allows, the caption and Prev / Next / Close underneath */
+.lb { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--bg); opacity: 0; transition: opacity .7s var(--ease-out); }
+.lb[hidden] { display: none; }
+.lb.open { opacity: 1; }
+html.lb-on, html.lb-on body { overflow: hidden; }
+.lb-stage { position: relative; overflow: hidden; margin: 32px 36px 0; }
+.lb-m { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; cursor: zoom-in;
+  transition: transform .5s var(--ease-out), opacity .3s var(--ease); animation: lb-in 1.4s var(--ease-out) .1s backwards; }
+video.lb-m { cursor: default; }
+.lb-m.zoom { transform: scale(2.5); cursor: zoom-out; transition: transform .5s var(--ease-out); }
+.lb-m.out { opacity: 0; transition: opacity .5s var(--ease); }
+@keyframes lb-in { from { opacity: 0; transform: scale(.985); } }
+.lb-bar { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 18px 36px 28px; }
+.lb-cap { color: var(--mute); font-variant-numeric: tabular-nums; }
+.lb-cap span { color: var(--ink); margin-right: 10px; }
+.lb-nav { display: flex; gap: 20px; }
+.lb-nav button { font: inherit; color: var(--mute); background: none; border: 0; padding: 0; cursor: pointer; transition: color .2s var(--ease); }
+.lb-nav button:hover { color: var(--ink); }
+.lb-nav button[hidden] { display: none; }
+.lb-nav button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; color: var(--ink); }
+@media (max-width: 720px) { .lb-stage { margin: 20px 20px 0; } .lb-bar { padding: 14px 20px 24px; } }
+@media (prefers-reduced-motion: reduce) { .lb, .lb-m { transition: none !important; } .lb-m { animation: none; } }
