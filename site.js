@@ -119,7 +119,7 @@
   function boardOf(li) {
     if (boards.has(li)) return boards.get(li);
     var b = document.createElement("div");
-    b.className = "board"; b.dataset.key = li.dataset.title + rows.indexOf(li);
+    b.className = "board"; b.dataset.key = li.dataset.title + rows.indexOf(li) + (li.dataset.seed || "");
     peek.appendChild(b);
     var p = sourcesOf(li).then(function (srcs) {
       srcs.forEach(function (src, k) { b.appendChild(figure(src, k, li.dataset.title, li)); });
@@ -385,7 +385,7 @@
   });
   if (pw) pw.addEventListener("input", function () { msg.textContent = ""; });
   // Signed in already (this browser entered the password before)? Then show them straight away.
-  loadLocked().then(function (projects) { if (projects) addLocked(projects); else if (form) form.hidden = false; });
+  if (!document.body.hasAttribute("data-no-locked")) loadLocked().then(function (projects) { if (projects) addLocked(projects); else if (form) form.hidden = false; });
 
   apply();
 })();

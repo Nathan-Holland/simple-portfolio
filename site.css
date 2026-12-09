@@ -280,3 +280,9 @@ ul.career .year { grid-column: 3; grid-row: 1; order: 0; text-align: left; }
   ul.career .year { grid-column: 2; grid-row: 1; }
   ul.career .desc { grid-column: 1 / -1; grid-row: 2; white-space: normal; }
 }
+
+/* Easter egg: the counter swaps for a link to the playground */
+.egg { display: none; font-variant-numeric: tabular-nums; color: var(--mute); text-decoration: none; }
+.egg-on .count { display: none !important; }
+.egg-on .egg { display: inline; }
+.egg:hover { color: var(--ink); }

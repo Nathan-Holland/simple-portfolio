@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playground, Nate Holland</title>
+<meta name="robots" content="noindex, nofollow, noimageindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://rsms.me/">
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<link rel="stylesheet" href="/site.css?v=46">
+<style>
+  main.pg { max-width: none; }
+  .pg .nav { margin-bottom: 0; }
+  /* Full page: the board fills everything under the nav. Images only, so no captions. */
+  .pg-stage { position: fixed; left: 36px; right: 36px; top: 84px; bottom: 36px; }
+  .pg-stage .fig .m { background: rgb(128 128 128 / .16); }
+  .pg-stage .board.flow { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pg-stage .board.flow .fig { position: static; width: auto !important; }
+  .pg-stage .board.flow .fig .m { height: auto !important; }
+  @media (max-width: 720px) { .pg-stage { position: static; margin-top: 28px; } }
+</style>
+</head>
+<body>
+  <main class="pg">
+  <nav class="nav" aria-label="Main">
+    <a class="nav-name" href="/">Nate Holland</a>
+    <div class="nav-links">
+      <a href="/work.html">Work</a>
+      <a href="/">Info</a>
+      <a href="mailto:nathanholland14@gmail.com" data-copy-email>Email me</a>
+    </div>
+  </nav>
+    <div class="pg-stage">
+      <div class="board" data-key="playground">
+        <figure class="fig" style="--k:0"><img class="m" src="/gallery/Playground/Flowhub.png" alt="Flowhub" data-r="1.7778"></figure>
+        <figure class="fig" style="--k:1"><img class="m" src="/gallery/Playground/Meter.png" alt="Meter" data-r="0.8704"></figure>
+      </div>
+    </div>
+  </main>
+  <script src="/playground.js?v=1"></script>
+  <script src="/email.js?v=1"></script>
+</body>
+</html>
