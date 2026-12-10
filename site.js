@@ -53,6 +53,16 @@
     f.className = "fig"; m.className = "m"; f.style.setProperty("--k", k); f._li = li;
     f.tabIndex = 0; f.setAttribute("role", "button"); f.setAttribute("aria-label", "View " + alt + ", figure " + (k + 1));
     c.textContent = "Fig. " + pad(k + 1);
+    // A project can give a figure its own caption: data-notes='{"4":"Featured in [Offcuts](https://…)"}'
+    var note = li && li.dataset.notes ? (function () { try { return JSON.parse(li.dataset.notes)[k + 1]; } catch (e) { return null; } })() : null;
+    if (note) {
+      c.textContent = "";
+      note.split(/(\[[^\]]+\]\([^)]+\))/).forEach(function (part) {
+        var m2 = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+        if (m2) { var a = document.createElement("a"); a.href = m2[2]; a.textContent = m2[1]; a.target = "_blank"; a.rel = "noopener"; c.appendChild(a); }
+        else if (part) c.appendChild(document.createTextNode(part));
+      });
+    }
     f.appendChild(m); f.appendChild(c);
     return f;
   }
@@ -262,6 +272,7 @@
   lbStage.addEventListener("mousemove", function (e) { pan(e); if (lbEl && !lbEl.classList.contains("zoom")) lbEl.style.cursor = onPicture(e) ? "" : "default"; });
   /* A figure opens the viewer at that image (a hidden project's picture asks for the password instead) */
   function figClick(e) {
+    if (e.target.closest("figcaption a")) { e.stopPropagation(); return; }
     var f = e.target.closest(".fig"); if (!f) return;
     var li = f._li; if (!li) return;
     e.stopPropagation();

@@ -286,3 +286,8 @@ ul.career .year { grid-column: 3; grid-row: 1; order: 0; text-align: left; }
 .egg-on .count { display: none !important; }
 .egg-on .egg { display: inline; }
 .egg:hover { color: var(--ink); }
+
+/* Caption links (e.g. "Featured in Offcuts"): underlined, brighten on hover */
+.fig figcaption a { color: inherit; text-decoration: underline; text-underline-offset: 2px; transition: color .2s var(--ease); }
+.fig figcaption a:hover { color: var(--ink); }
+.fig figcaption { white-space: nowrap; }
