@@ -190,7 +190,7 @@
     });
   }
   function step(by) { if (isHidden(rows[active]) && by === 0) askPassword(); else setActive(pos + by); }
-  function setActive(p) {
+  function setActive(p, quiet) {
     var n = rows.length;
     pos = p; active = mod(pos, n);
     if (wheelOn) dial.forEach(function (d) {
@@ -207,7 +207,7 @@
     });
     rows.forEach(function (li, k) { if (k === active) li.setAttribute("aria-current", "true"); else li.removeAttribute("aria-current"); });
     count.textContent = pad(active + 1) + " / " + pad(n);
-    if (wheelOn) showBoard();
+    if (wheelOn && !quiet) showBoard();
   }
 
   /* ---- Gallery view: click any image to see it full-screen. Arrows or Prev / Next step through the
@@ -396,7 +396,23 @@
   });
   if (pw) pw.addEventListener("input", function () { msg.textContent = ""; });
   // Signed in already (this browser entered the password before)? Then show them straight away.
-  if (!document.body.hasAttribute("data-no-locked")) loadLocked().then(function (projects) { if (projects) addLocked(projects); else if (form) form.hidden = false; });
+  if (!document.body.hasAttribute("data-no-locked")) loadLocked().then(function (projects) { if (projects) addLocked(projects); else if (form) form.hidden = false; intro(); });
 
+  /* On load the dial spins into place: it starts a few steps back, out of sight, and turns to the first project. */
+  var introDone = false;
+  function intro() {
+    if (introDone) return; introDone = true;
+    root.classList.remove("spin-wait");
+    if (!wheelOn || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var t = pos, s = Math.min(8, rows.length - 1);
+    root.classList.add("spin-snap");
+    setActive(t - s, true); list.offsetWidth;
+    root.classList.remove("spin-snap"); root.classList.add("spin");
+    setActive(t);
+    setTimeout(function () { root.classList.remove("spin"); }, 2400);
+  }
+  root.classList.add("spin-wait");
+  setTimeout(intro, 1500);
   apply();
+  if (document.body.hasAttribute("data-no-locked")) intro();
 })();

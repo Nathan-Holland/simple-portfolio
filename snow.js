@@ -10,7 +10,7 @@
   c.setAttribute("aria-hidden", "true");
   c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100";
   document.body.appendChild(c);
-  var dark = matchMedia("(prefers-color-scheme: dark)"), W, H, dpr, flakes = [], sprites = {};
+  var dark = matchMedia("(prefers-color-scheme: dark)"), W, H, dpr, flakes = [], sprites = {}, t = 0;
 
   // Pre-render a soft round flake once per (size, colour) so drawing is a cheap drawImage
   function sprite(r, soft, crystal, col) {
@@ -48,11 +48,28 @@
     dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
     c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
     var n = Math.round(Math.min(120, Math.max(50, W * H / 14000)));
+    if (!flakes.length) restore();
     while (flakes.length < n) flakes.push(make(true));
     flakes.length = n;
   }
 
-  var t = 0, raf;
+  // Carry the snowfall across page loads so moving between pages doesn't reset it
+  var KEY = "snow-state";
+  function restore() {
+    try {
+      var o = JSON.parse(sessionStorage.getItem(KEY) || "null");
+      if (!o || Date.now() - o.at > 6000) return;
+      t = o.t; flakes = o.f.map(function (f) { f.x *= W; f.y *= H; return f; });
+    } catch (e) {}
+  }
+  addEventListener("pagehide", function () {
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), t: t, f: flakes.map(function (f) {
+        return { r: f.r, soft: f.soft, v: f.v, a: f.a, sway: f.sway, layer: f.layer, d: f.d, s: f.s, rot: f.rot, vr: f.vr, vx: f.vx, crystal: true, x: f.x / W, y: f.y / H };
+      }) }));
+    } catch (e) {}
+  });
+  var raf;
   function tick() {
     t += 0.008; x.clearRect(0, 0, W, H);
     var col = dark.matches ? "255,255,255" : "105,125,160";
