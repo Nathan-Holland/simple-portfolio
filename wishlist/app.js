@@ -22,6 +22,14 @@
   let sortBy = "priority";
   try { sortBy = localStorage.getItem(SORT_KEY) || sortBy; } catch {}
   let firstRender = true;
+  let view = location.hash === "#calendar" ? "calendar" : "list"; // savings is tracked by `active`
+  const calendar = window.Gather.calendar({
+    head: $("calHead"), body: $("calBody"), money: (n) => money(n), esc: (s) => esc(s),
+    items: () => items, canEdit: () => canEdit, image: (url) => proxied(url),
+    covered: () => new Map(savingsState === "ready" ? savingsPlan().rows.map((r) => [r.i.id, r.months === 0 ? 1 : Math.min(r.covered, 0.99)]) : []),
+    open: (id) => openDetail(id, null),
+    buy: (id) => { setBought(byId(id), true); render(); save(); },
+  });
 
   // ---------- editing access ----------
   // Visitors can browse; editing controls (.edit-only) appear once the wishlist password
@@ -363,6 +371,7 @@
       savingsState = "error";
     }
     if (active === SAVINGS) renderPlanner();
+    else if (view === "calendar") calendar.draw(false);
   }
   async function saveSavings(msg) {
     try {
@@ -425,7 +434,7 @@
   function renderPlanner() {
     const show = active === SAVINGS && canEdit;
     planner.hidden = !show;
-    if (!show) return;
+    if (!show) return window.Gather.forget();
     if (savingsState !== "ready") {
       if (savingsState === "idle") loadSavings();
       planner.innerHTML = `<div class="sv-back-row sv-wide"><button class="ghost sv-back" type="button" data-sv="back">${svg('<path d="M19 12H5M11 6l-6 6 6 6"/>')}Back to wishlist</button></div>` + (savingsState === "error"
@@ -468,7 +477,7 @@
       </div>
       <div class="sv-card sv-hero">
         <p class="bs-label">Ready to spend</p>
-        <p class="bs-total${p.pot < 0 ? " neg" : ""}">${money(Math.round(p.pot))}</p>
+        <p class="bs-total${p.pot < 0 ? " neg" : ""}" id="svTotal"></p>
         <p class="bs-sub">${potLine}</p>
         ${p.monthly ? `<div class="sv-facts">
           <span><small>Monthly average</small>${money(Math.round(p.monthly))}</span>
@@ -503,7 +512,39 @@
         ` : `<p class="sv-hint">Nothing on the list has a price yet.</p>`}
         ${p.unpriced.length ? `<p class="sv-unpriced">No price yet, so not planned: ${p.unpriced.map((i) => `<button type="button" class="sv-link" data-open="${esc(i.id)}">${esc(i.name)}</button>`).join(", ")}</p>` : ""}
       </section>`;
+    window.Gather.roll($("svTotal"), money(Math.round(p.pot)));
   }
+
+  // Calendar, list and savings: the three tabs along the bottom.
+  function paintView() {
+    const savingsUp = active === SAVINGS && canEdit;
+    // The calendar is built on your savings, so like them it is only there when signed in.
+    const cal = canEdit && !savingsUp && view === "calendar", list = !savingsUp && !cal;
+    $("cal").hidden = !cal;
+    $("grid").hidden = !list;
+    document.querySelector(".hero").hidden = savingsUp;
+    document.querySelector(".toolbar").hidden = !list;
+    if (!list) { $("boughtSummary").hidden = true; empty.hidden = true; }
+    const now = savingsUp ? "savings" : cal ? "calendar" : "list";
+    $("tabs").querySelectorAll("button").forEach((b) => b.setAttribute("aria-current", b.dataset.view === now ? "page" : "false"));
+  }
+  function melt() {
+    for (const el of document.querySelectorAll("#cal, .toolbar, #grid, #planner")) {
+      el.classList.remove("melt"); void el.offsetWidth; el.classList.add("melt");
+    }
+  }
+  $("tabs").onclick = (e) => {
+    const b = e.target.closest("[data-view]");
+    if (!b) return;
+    if (b.dataset.view === "savings") { if (active !== SAVINGS) { openSavings(); melt(); } return; }
+    if (active === SAVINGS) { active = beforeSavings; editingMonth = null; }
+    view = b.dataset.view;
+    history.replaceState(null, "", view === "calendar" ? "#calendar" : location.pathname + location.search);
+    render();
+    if (view === "list") moveIndicator(true);
+    melt();
+    scrollTo({ top: 0 });
+  };
 
   // Savings opens from the top nav and lives at #savings, so the browser's Back button, the
   // "Back to wishlist" button, the nav button again, or Escape all return to the list you were on.
@@ -604,6 +645,14 @@
     renderBoughtSummary();
     renderPlanner();
 
+    const wantedCount = items.filter((i) => !i.bought).length;
+    $("count").textContent = `${wantedCount} item${wantedCount === 1 ? "" : "s"}`;
+    if (canEdit && view === "calendar") {
+      if (savingsState === "idle") loadSavings();
+      calendar.draw(false);
+    }
+    paintView();
+
     // cards — persistent elements; filtering hides them, sorting reorders them, Flip animates the move.
     // Cards that are leaving fade out first; then the rest move into place.
     const shown = items
@@ -643,7 +692,7 @@
     syncCards();
     for (const [id, el] of cardEls) el.hidden = !shownIds.has(id);
     for (const i of shown) grid.appendChild(cardEls.get(i.id)); // moves into sorted order
-    empty.hidden = shown.length > 0 || active === SAVINGS;
+    empty.hidden = shown.length > 0 || active === SAVINGS || (canEdit && view === "calendar");
 
     if (!motion) return;
     if (firstRender) {
@@ -970,6 +1019,7 @@
 
   function renderSaver(item) {
     saverItem = item;
+    if (item.plan?.months) saveMonths = item.plan.months;
     saver.hidden = !!item.bought || !(Number(item.price) > 0);
     if (!saver.hidden) {
       updateSaver(false);
@@ -983,6 +1033,11 @@
     saveMonths = Number(b.dataset.months);
     try { localStorage.setItem(SAVE_KEY, String(saveMonths)); } catch {}
     updateSaver(true);
+    if (canEdit && saverItem) {
+      saverItem.plan = { months: saveMonths, date: window.Gather.addMonths(new Date(), saveMonths).toISOString() };
+      render();
+      save();
+    }
   });
   saverPeriods.addEventListener("keydown", (e) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
